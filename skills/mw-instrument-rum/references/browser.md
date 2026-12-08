@@ -128,7 +128,38 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   );
 }
 ```
-**Next.js Pages Router:** same two `<Script strategy="beforeInteractive">` tags inside `<Head>` of `pages/_document.tsx`. If placed in `_app.tsx`, use `strategy="afterInteractive"` (otherwise Next raises "No Before Interactive Script Outside Document").
+App Router needs Next.js 13.4+.
+
+**Next.js Pages Router** (Next.js 9.5+) — plain lowercase `<script>` tags in `<Head>` of `pages/_document.tsx`, **not** `next/script`. In the Pages Router, `next/script` gives the SDK `defer` but runs the inline init immediately, so `track()` is skipped and RUM never starts (silently; `window.Middleware` still exists). Splitting them into `_app.tsx` with `afterInteractive` fails the same way. Keep the eslint comment: `next/core-web-vitals` makes `@next/next/no-sync-scripts` an error and `next build` fails without it.
+```tsx
+// pages/_document.tsx
+import Document, { Html, Head, Main, NextScript } from "next/document";
+
+export default class MyDocument extends Document {
+  render() {
+    return (
+      <Html lang="en">
+        <Head>
+          {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+          <script src="https://cdnjs.middleware.io/browser/libs/0.0.2/middleware-rum.min.js" crossOrigin="anonymous" />
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `if (window.Middleware) { Middleware.track({
+                projectName: "${process.env.NEXT_PUBLIC_MW_PROJECT_NAME}",
+                serviceName: "${process.env.NEXT_PUBLIC_MW_SERVICE_NAME}",
+                accountKey: "${process.env.NEXT_PUBLIC_MW_RUM_KEY}",
+                target: "${process.env.NEXT_PUBLIC_MW_RUM_TARGET}",
+                env: "${process.env.NEXT_PUBLIC_MW_ENV ?? "production"}"
+              }); }`,
+            }}
+          />
+        </Head>
+        <body><Main /><NextScript /></body>
+      </Html>
+    );
+  }
+}
+```
 
 **Angular:** add both tags to `src/index.html` `<head>`. Optionally declare `declare global { interface Window { Middleware?: any } }` in a `.d.ts` for typed `setAttributes` calls.
 
