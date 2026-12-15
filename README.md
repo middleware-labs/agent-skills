@@ -10,8 +10,9 @@
 |---|---|
 | [`mw-onboarding`](skills/mw-onboarding) | **Draft. New to Middleware? Start here.** Start from a problem ("my website is slow") or your whole stack. Suggests where to begin in plain language, agrees a plan, runs the right skill for each step, verifies data arrived, and reports coverage |
 | [`mw-setup`](skills/mw-setup) | Resolve & validate credentials (ingestion key, target, RUM token, API key), check connectivity, connect the Middleware MCP server |
-| [`mw-instrument-host`](skills/mw-instrument-host) | Host agent on Linux (deb/rpm), Docker, Windows, macOS, AWS ECS; log collection; OBI/eBPF via `mw-agent instrument` |
+| [`mw-instrument-host`](skills/mw-instrument-host) | Host agent on Linux (deb/rpm), Docker, Windows, macOS, AWS ECS; log collection; zero-code tracing with OBI (eBPF), built into the agent from 2.0.1 |
 | [`mw-instrument-k8s`](skills/mw-instrument-k8s) | Helm chart `mw-kube-agent-v3`, cert-manager, auto-instrumentation annotations, Argo CD / Flux / Terraform |
+| [`mw-instrument-network`](skills/mw-instrument-network) | **Draft.** Cloud Network Monitoring (eBPF) on Linux, Docker and Kubernetes: connections, latency, retransmits and DNS between services, hosts and pods |
 | [`mw-instrument-apm`](skills/mw-instrument-apm) | APM SDKs for Node.js, NestJS, Next.js/Vercel, Python, Java, Go, .NET, PHP, Ruby |
 | [`mw-instrument-lambda`](skills/mw-instrument-lambda) | AWS Lambda: OTel layers (Node.js, Python, Java), Go SDK, .NET; inspects the function with the AWS CLI, updates SAM/Serverless/CDK/Terraform or applies a merge-safe CLI update, then invokes and verifies |
 | [`mw-instrument-otel`](skills/mw-instrument-otel) | Point existing OpenTelemetry SDKs / Collectors / Fluent Bit at Middleware |
@@ -81,6 +82,7 @@ claude mcp add --transport http middleware https://mcp.middleware.io/mcp
 
 ## Usage examples
 
+- "Turn on network monitoring for our staging cluster."
 - "My website feels slow and I'm new to monitoring. Can Middleware help?"
 - "We just signed up for Middleware. Help us get our whole stack onboarded."
 - "Install the Middleware agent on this EKS cluster with auto-instrumentation."

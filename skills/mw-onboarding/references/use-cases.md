@@ -2,7 +2,7 @@
 
 For customers who describe a problem ("my website feels slow") instead of a product. Pick the row that fits, suggest **one** first step, and say what it will tell them and what it won't.
 
-Sources: https://docs.middleware.io/features/rum/performance-monitoring.md, https://docs.middleware.io/features/rum.md, https://docs.middleware.io/features/apm/traces.md, https://docs.middleware.io/features/synthetic-monitoring.md. Checked 2026-12-15.
+Sources: https://docs.middleware.io/features/rum/performance-monitoring.md, https://docs.middleware.io/features/rum.md, https://docs.middleware.io/features/apm/traces.md, https://docs.middleware.io/features/synthetic-monitoring.md, https://docs.middleware.io/features/network-monitoring.md. Checked 2026-12-15.
 
 ## Find the starting point
 
@@ -15,6 +15,7 @@ Sources: https://docs.middleware.io/features/rum/performance-monitoring.md, http
 | "The database is slow" | APM on the app that uses it | Which requests and queries take the time | `mw-integrate-db`, or the database's docs page if that skill doesn't cover it |
 | "My server keeps running out of memory", "it crashes" | Infrastructure agent: `mw-instrument-host` or `mw-instrument-k8s` | CPU, memory and disk over time, and which process or container uses them | One app is the cause → APM |
 | "My site goes down and customers tell me first" | Synthetic checks (no skill yet) | Whether the site answers, checked on a schedule from outside | To learn *why* it goes down → infrastructure agent or APM |
+| "My services can't reach each other", "connections time out" | Network monitoring: `mw-instrument-network` | Which connections fail or are slow, and whether name lookups (DNS) are the cause | The network is fine → APM on the service that's slow to answer |
 | "I have to log in to servers to read logs" | Infrastructure agent | Logs from those servers, searchable in one place | Connect logs to requests → APM |
 | "My AI feature is slow, expensive or gives bad answers" | LLM Observability: `mw-instrument-llmo` | Each model call with its prompt, response, time, tokens and cost | Slow outside the model call → APM |
 | "I don't know, I just want to know if something breaks" | Whatever they'd most hate to see break: the website → RUM, the API → APM, the server → infrastructure agent | Problems in that part first | Add the next part once the first works |
@@ -54,6 +55,7 @@ Explain a term once, the first time it matters, with their own app as the exampl
 | RUM (Real User Monitoring) | What visitors really experience in their browser or phone |
 | APM (Application Performance Monitoring) | What happens inside your server code when a request comes in |
 | Infrastructure monitoring | The health of the machines your app runs on |
+| Network monitoring | A map of which parts of your system talk to each other, and which connections are slow or failing |
 | Synthetic checks | A robot that visits your site on a schedule and tells you if it fails |
 | Agent | A small program on your server that sends its health data to Middleware |
 | Instrumentation | Adding the piece that lets an app report what it's doing |

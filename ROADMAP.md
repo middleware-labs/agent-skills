@@ -10,6 +10,7 @@ This document captures the current state of the Middleware agent skills, the des
 | `mw-setup` | ✅ Done |
 | `mw-instrument-host` | ✅ Done (Linux, Docker, Windows, macOS, ECS) |
 | `mw-instrument-k8s` | ✅ Done (Helm v3 chart, auto-instrumentation, GitOps) |
+| `mw-instrument-network` | 📝 Draft: Linux config edits and chart rendering checked; not yet run on a live host or cluster |
 | `mw-instrument-apm` | ✅ Done (Node, NestJS, Next.js, Python, Java, Go, .NET, PHP, Ruby) |
 | `mw-instrument-lambda` | ✅ Done: Node.js and Python verified end-to-end on real AWS + Middleware (CLI path, with and without Collector). Java, Go, .NET and IaC paths written but untested; see section 1b |
 | `mw-instrument-otel` | ✅ Done |
@@ -61,6 +62,17 @@ Next:
 - [ ] Test with beginner prompts ("my website feels slow", "my server keeps crashing", "I don't know what I need"). Check that it suggests one step, avoids unexplained jargon, and is honest about what the data can't show.
 - [ ] Check triggering: "get started with Middleware" should load `mw-onboarding`, "where is my API key" `mw-setup`, and "add APM to this service" `mw-instrument-apm`.
 - [ ] Update `references/routing.md` whenever a skill is added, or its scope changes.
+
+### 1a-2. Test `mw-instrument-network`
+
+**Draft (2026-12-15).** Checked so far: the install scripts and package post-install script (agent 2.0.3), the Linux config edits in a container, and chart 1.8.8 rendered with and without CNM.
+
+- [ ] Run on a real Linux VM (deb and rpm; new, existing and managed installs), a Docker host and a Kubernetes cluster, and confirm `obi.stat.*` metrics arrive.
+- [ ] Test the Docker container replacement and the compose example.
+- [ ] Confirm what the agent does on a Kubernetes node that fails the kernel checks.
+- [ ] Find out whether ECS on EC2 is supported.
+- [ ] Test built-in OBI (eBPF APM) on agent 2.0.1+, and the upgrade from the standalone `obi-agent` (`mw-instrument-host/references/obi.md`). Steps were checked in source and scripts, not on a live host.
+- [ ] Keep the version tables current with each agent or chart release (`mw-instrument-host/references/linux.md`, `obi.md`, `mw-instrument-k8s/references/helm.md`).
 
 ### 1b. Finish `mw-instrument-lambda`
 
@@ -173,6 +185,10 @@ These are used or mentioned in the skills but could not be confirmed from public
 
 ## Docs issues found (report to docs team)
 
+- Network monitoring, Linux: the docs say to re-run the installer to change a feature flag on an installed agent. The package leaves an existing config alone, so the flag is ignored (verified 2026-12-15 with the 2.0.3 post-install script). Either fix the script or document editing `agent-config.yaml`.
+- Linux agent: the docs say the OTel Injector is installed by default. The deb and rpm scripts skip it unless `MW_ENABLE_INJECTOR=true` (verified 2026-12-15).
+- Linux agent 2.0.1+: `mw-agent instrument --type obi` is still in the CLI help but only manages the old `obi-agent`. Suggest a clear error that points to eBPF APM.
+- Network monitoring, Kubernetes: the docs upgrade with `--reuse-values`, which fails from charts older than 1.8.8 (verified 2026-12-15 by rendering). Recommend `--reset-then-reuse-values`.
 - Node.js docs: `track.errorRecord(e)` should be `tracker.errorRecord(e)`.
 - Java docs: `-Dotel.traces.sampler=otel.traces.sampler=parentbased_traceidratio` should be `-Dotel.traces.sampler=parentbased_traceidratio`.
 - Lambda Java docs: `mw.account_key==<KEY>` has a double `=`.

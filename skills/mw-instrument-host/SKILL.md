@@ -1,8 +1,8 @@
 ---
 name: mw-instrument-host
-description: Install, configure, upgrade or remove the Middleware infrastructure (host) agent on Linux (Debian/Ubuntu, RHEL/CentOS/Amazon Linux), Docker hosts, Windows, macOS, and AWS ECS (EC2 daemon or Fargate sidecar), including host tags, proxy settings, log collection, and OBI/eBPF service instrumentation via the mw-agent CLI. Use when asked to monitor a server, VM, EC2 instance, Docker host, Windows machine, Mac, or ECS cluster with Middleware, or to install/repair the mw-agent.
+description: Install, configure, upgrade or remove the Middleware infrastructure (host) agent on Linux (Debian/Ubuntu, RHEL/CentOS/Amazon Linux), Docker hosts, Windows, macOS, and AWS ECS (EC2 daemon or Fargate sidecar), including host tags, proxy settings, log collection, and zero-code service instrumentation with OBI (eBPF), built into the agent from 2.0.1, or the OTel Injector. Use when asked to monitor a server, VM, EC2 instance, Docker host, Windows machine, Mac, or ECS cluster with Middleware, or to install/repair the mw-agent.
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
   author: middleware-labs
   repository: https://github.com/middleware-labs/agent-skills
   tags: middleware,infrastructure,host-agent,linux,docker,windows,macos,ecs,logs
@@ -26,12 +26,12 @@ Kubernetes clusters use `mw-instrument-k8s` instead — never install the host a
 1. **Identify the platform**: `cat /etc/os-release` (Debian family → `deb`, RHEL/Amazon/CentOS/Fedora → `rpm`), `uname -m`, Windows (`$PSVersionTable`), macOS (`sw_vers`), or ECS (task definitions / CDK / Terraform in the repo).
 2. **Check for an existing agent**:
    - Linux: `systemctl status mw-agent` (OpAMP mode: `mw-agent-opamp`; legacy ≤1.5: `mwservice`), `ls /etc/mw-agent`.
-   - Docker: `docker ps -a --filter ancestor=ghcr.io/middleware-labs/mw-host-agent:master`.
+   - Docker: `docker ps -a --format '{{.Names}}\t{{.Image}}\t{{.Status}}' | grep mw-host-agent` (any tag: the installer uses version tags, not only `master`).
    - Windows: `Get-Service -Name mw-windows-agent`.
    - macOS: `sudo launchctl list | grep mw-agent`.
    If one exists and is healthy, don't reinstall — switch to configuring or troubleshooting.
 3. **Network**: does the host need a proxy? Run the connectivity check from `mw-setup`.
-4. **Decide extras**: host tags (`MW_HOST_TAGS="env:prod,role:web"`), whether to skip OBI (`MW_ENABLE_OBI=false`) or the OTel injector (`MW_ENABLE_INJECTOR=false`), pinned version (`MW_VERSION`).
+4. **Decide extras**: host tags (`MW_HOST_TAGS="env:prod,role:web"`), pinned version (`MW_VERSION`), and zero-code tracing. For tracing, the agent version decides the flags: from 2.0.1 use `MW_AGENT_FEATURES_EBPF_APM=true`; before that, the installer adds a separate OBI service unless `MW_ENABLE_OBI=false`. See `references/obi.md`. For network monitoring, use `mw-instrument-network`.
 
 ## Phase 2: Install
 
@@ -50,11 +50,11 @@ For fleets, generate config-management code (Ansible task, cloud-init `runcmd`, 
 - **Log collection**: by default the Linux agent tails `/var/log/**/*.log*` and Docker container logs. Custom paths are configured in the UI (Settings → Log Ingestion Control; requires Infra Log Monitoring), not in local YAML. Docker agents can't pick up new paths dynamically — they need volume mounts at install time.
 - **Apps on this host** (APM): either instrument the code (`mw-instrument-apm`) and point it at `localhost:9319`/`9320`, or use zero-code instrumentation through the agent:
   ```bash
-  sudo mw-agent services list [--language python] [--all]
-  sudo mw-agent instrument --type obi --language python orders-api         # eBPF, RED metrics + traces
-  sudo mw-agent instrument --type systemd --language java book-service-java # SDK injection into a systemd unit
-  sudo mw-agent uninstrument --type obi|systemd <svc>
+  sudo mw-agent services list [--language python] [--all]                   # every version
+  sudo mw-agent instrument --type systemd --language java book-service-java # every version: OTel Injector, restarts the service
+  sudo mw-agent instrument --type obi --language python orders-api          # OBI, agents before 2.0.1 only
   ```
+  **OBI depends on the agent version.** From 2.0.1 it's part of the `mw-agent` binary: turn on `agent-features.ebpf-apm`, then select the services in Middleware. `--type obi` no longer applies. Follow `references/obi.md`, which also covers upgrading a host that uses the old OBI service.
 
 ## Phase 4: Verify & report
 

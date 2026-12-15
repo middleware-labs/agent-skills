@@ -1,6 +1,6 @@
 # Docker host agent
 
-Source: https://docs.middleware.io/get-started/agent/docker.md · image `ghcr.io/middleware-labs/mw-host-agent:master`
+Source: https://docs.middleware.io/get-started/agent/docker.md · image `ghcr.io/middleware-labs/mw-host-agent`. The install script uses the latest release tag, such as `2.0.3`, or `MW_VERSION`
 
 ## Install script (recommended)
 
@@ -49,10 +49,9 @@ Docker Desktop container logs → fluentd log driver: `--log-driver fluentd --lo
 ## Verify / uninstall
 
 ```bash
-docker ps -a --filter ancestor=ghcr.io/middleware-labs/mw-host-agent:master
-docker logs <container-id>
-docker stop `docker ps -a -q --filter ancestor=ghcr.io/middleware-labs/mw-host-agent:master`
-docker rm   `docker ps -a -q --filter ancestor=ghcr.io/middleware-labs/mw-host-agent:master`
+docker ps -a --format '{{.Names}}\t{{.Image}}\t{{.Status}}' | grep mw-host-agent
+docker logs --tail 100 <container>
+docker stop <container> && docker rm <container>
 ```
 
 ## Gotchas
