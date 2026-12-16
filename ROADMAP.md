@@ -6,9 +6,11 @@ This document captures the current state of the Middleware agent skills, the des
 
 | Skill | Status |
 |---|---|
+| `mw-onboarding` | 📝 Draft: detection, planning and routing across all skills; not yet tested with real agents |
 | `mw-setup` | ✅ Done |
 | `mw-instrument-host` | ✅ Done (Linux, Docker, Windows, macOS, ECS) |
 | `mw-instrument-k8s` | ✅ Done (Helm v3 chart, auto-instrumentation, GitOps) |
+| `mw-instrument-network` | 📝 Draft: Linux config edits and chart rendering checked; not yet run on a live host or cluster |
 | `mw-instrument-apm` | ✅ Done (Node, NestJS, Next.js, Python, Java, Go, .NET, PHP, Ruby) |
 | `mw-instrument-lambda` | ✅ Done: Node.js and Python verified end-to-end on real AWS + Middleware (CLI path, with and without Collector). Java, Go, .NET and IaC paths written but untested; see section 1b |
 | `mw-instrument-otel` | ✅ Done |
@@ -51,6 +53,26 @@ Next:
 - [ ] Expand thin Troubleshooting sections in the docs where tests show gaps (OTel Collector, Windows, Docker, APM), rather than adding them here.
 - [ ] Ask Middleware to publish exact agent and SDK error strings with their causes, so `llms-full.txt` searches hit.
 - [ ] Retire the mw-agent-troubleshooting-guide wiki in favour of the docs, once its content is in the docs.
+
+### 1a. Test `mw-onboarding`
+
+**Draft (2026-12-15).** The skill owns the journey: detect the customer's setup, agree a plan, run the owning skill for each step, verify, and report coverage. It holds no install commands, so setup facts stay in one place. Customers new to observability can start from a problem instead: `references/use-cases.md` maps symptoms to one first step, in plain language.
+
+- [ ] Run it end to end on a Kubernetes app and on a VM app with a frontend. Record whether it finds every service, picks the right skills, keeps each skill's confirmations, and resumes from a saved progress file.
+- [ ] Test with beginner prompts ("my website feels slow", "my server keeps crashing", "I don't know what I need"). Check that it suggests one step, avoids unexplained jargon, and is honest about what the data can't show.
+- [ ] Check triggering: "get started with Middleware" should load `mw-onboarding`, "where is my API key" `mw-setup`, and "add APM to this service" `mw-instrument-apm`.
+- [ ] Update `references/routing.md` whenever a skill is added, or its scope changes.
+
+### 1a-2. Test `mw-instrument-network`
+
+**Draft (2026-12-15).** Checked so far: the install scripts and package post-install script (agent 2.0.3), the Linux config edits in a container, and chart 1.8.8 rendered with and without CNM.
+
+- [ ] Run on a real Linux VM (deb and rpm; new, existing and managed installs), a Docker host and a Kubernetes cluster, and confirm `obi.stat.*` metrics arrive.
+- [ ] Test the Docker container replacement and the compose example.
+- [ ] Confirm what the agent does on a Kubernetes node that fails the kernel checks.
+- [ ] Find out whether ECS on EC2 is supported.
+- [ ] Test built-in OBI (eBPF APM) on agent 2.0.1+, and the upgrade from the standalone `obi-agent` (`mw-instrument-host/references/obi.md`). Steps were checked in source and scripts, not on a live host.
+- [ ] Keep the version tables current with each agent or chart release (`mw-instrument-host/references/linux.md`, `obi.md`, `mw-instrument-k8s/references/helm.md`).
 
 ### 1b. Finish `mw-instrument-lambda`
 
@@ -137,7 +159,7 @@ The skills follow the open [Agent Skills](https://agentskills.io) format (`SKILL
 - `mw-logs`: log pipelines, custom log paths, parsing (currently split across host/otel skills).
 - `mw-setup/references/mcp.md`: check tool names against the live Middleware MCP server (connected 2026-10-28; actual tools include `query`, `get_resources`, `get_metrics`, `list_errors`, `get_error_details`, `list_rum_*`, synthetics and dashboards/widgets). Also document the workflow `get_resources` → `get_metrics(filters/metrics)` → `query`.
 - `mw-integrate-db`: verify MySQL, MongoDB and Redis via the API; add SQL Server, Oracle, ClickHouse, Kafka and other integrations; Kubernetes-agent integrations (`config.k8s`).
-- Cloud integrations (AWS/Azure/GCP), `mw-onboarding` orchestrator that chains setup → host/k8s → APM → RUM.
+- Cloud integrations (AWS/Azure/GCP).
 
 ## Unverified facts — confirm with product/eng
 
@@ -163,6 +185,10 @@ These are used or mentioned in the skills but could not be confirmed from public
 
 ## Docs issues found (report to docs team)
 
+- Network monitoring, Linux: the docs say to re-run the installer to change a feature flag on an installed agent. The package leaves an existing config alone, so the flag is ignored (verified 2026-12-15 with the 2.0.3 post-install script). Either fix the script or document editing `agent-config.yaml`.
+- Linux agent: the docs say the OTel Injector is installed by default. The deb and rpm scripts skip it unless `MW_ENABLE_INJECTOR=true` (verified 2026-12-15).
+- Linux agent 2.0.1+: `mw-agent instrument --type obi` is still in the CLI help but only manages the old `obi-agent`. Suggest a clear error that points to eBPF APM.
+- Network monitoring, Kubernetes: the docs upgrade with `--reuse-values`, which fails from charts older than 1.8.8 (verified 2026-12-15 by rendering). Recommend `--reset-then-reuse-values`.
 - Node.js docs: `track.errorRecord(e)` should be `tracker.errorRecord(e)`.
 - Java docs: `-Dotel.traces.sampler=otel.traces.sampler=parentbased_traceidratio` should be `-Dotel.traces.sampler=parentbased_traceidratio`.
 - Lambda Java docs: `mw.account_key==<KEY>` has a double `=`.

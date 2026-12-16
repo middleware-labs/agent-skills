@@ -14,6 +14,7 @@ For each area: the docs page to read first (its Troubleshooting section has the 
 | Host log collection, log paths, masking | https://docs.middleware.io/get-started/agent/linux.md | `mw-instrument-host/SKILL.md` (Phase 3) |
 | Kubernetes agent | https://docs.middleware.io/get-started/agent/kubernetes/kubernetes-agent.md | `mw-instrument-k8s/references/helm.md` |
 | Kubernetes auto-instrumentation | https://docs.middleware.io/get-started/agent/kubernetes/auto-instrumentation.md | `mw-instrument-k8s/references/auto-instrumentation.md` |
+| Network monitoring | https://docs.middleware.io/features/network-monitoring.md | `mw-instrument-network/references/` |
 | AWS Lambda | https://docs.middleware.io/get-started/agent/aws-lambda.md | `mw-instrument-lambda/references/troubleshooting.md` |
 | Database integrations | The integration's page in `llms.txt` | `mw-integrate-db/references/` |
 

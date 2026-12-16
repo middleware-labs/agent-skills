@@ -13,7 +13,7 @@ Source: https://docs.middleware.io/apm/support-metrics.md
 | Ruby | 3.0+ |
 | Next.js | 13.4+ |
 
-Unsupported/old runtimes or languages with no SDK: use **OBI (eBPF)** via the host agent (`sudo mw-agent instrument --type obi --language <lang> <service>`). Needs Linux kernel 5.8+ with BTF (4.18+ on RHEL). Captures protocol-level traces and RED metrics only.
+Unsupported/old runtimes or languages with no SDK: use **OBI (eBPF)** via the host agent. How to turn it on depends on the agent version: see `mw-instrument-host/references/obi.md`. Needs Linux kernel 5.8+ with BTF (4.18+ on RHEL). Captures protocol-level traces and RED metrics only.
 
 ## Feature gaps worth telling users
 

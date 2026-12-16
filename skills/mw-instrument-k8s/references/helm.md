@@ -47,10 +47,12 @@ helm install mw-agent middleware-labs/mw-kube-agent-v3 \
 
 ## Resources created (namespace `mw-agent-ns`)
 
+Names for chart 1.7.1 and later. For older charts, see [Version history](#version-history).
+
 | Kind | Name | Role |
 |---|---|---|
-| DaemonSet | `mw-kube-agent` | Node/pod metrics, container logs (`/var/log/pods/*/*/*.log`), OTLP receiver |
-| Deployment | `mw-kube-agent` | Cluster-level metrics/events |
+| DaemonSet | `mw-agent` | Node/pod metrics, container logs (`/var/log/pods/*/*/*.log`), OTLP receiver |
+| Deployment | `mw-cluster-agent` | Cluster-level metrics/events |
 | Deployment | `mw-kube-agent-config-updater` | Pulls config from Middleware |
 | Service | `mw-service` | OTLP gRPC **9319**, HTTP **9320** → `mw-service.mw-agent-ns.svc.cluster.local` |
 | Deployment | `mw-agent-opentelemetry-operator` | (auto-instr) OTel Operator |
@@ -58,6 +60,22 @@ helm install mw-agent middleware-labs/mw-kube-agent-v3 \
 | Deployment | `mw-lang-aggregator` | (auto-instr) |
 | DaemonSet | `mw-lang-detector` | (auto-instr) Detects languages per workload |
 | Deployment | `opsai` | (opsai.enabled) |
+| Deployment, Service | `mw-obi-k8s-cache` | (cloudNetworkMonitoring.enabled, chart 1.8.8+) |
+
+<a id="version-history"></a>
+## Version history
+
+Checked 2026-12-15 against the published charts.
+
+| Chart | Agent image | What changed |
+|---|---|---|
+| 1.7.0 and earlier | 1.18.4 in 1.7.0 | DaemonSet and cluster Deployment are both named `mw-kube-agent` |
+| 1.7.1 | 1.19.1 | Renamed: DaemonSet `mw-agent`, cluster Deployment `mw-cluster-agent` |
+| 1.8.0 | 1.21.0 | Same names |
+| 1.8.6 to 1.8.7 | 1.21.5 | Same names |
+| 1.8.8 | 2.0.2 | First chart with agent 2.x. Adds `cloudNetworkMonitoring` (off by default) |
+
+Find the installed version with `helm list -n mw-agent-ns`. After an upgrade across 1.7.1, update any script, alert or RBAC rule that uses the old names.
 
 ## Upgrade / uninstall
 
@@ -67,7 +85,7 @@ helm get values mw-agent -n mw-agent-ns -o yaml > mw-values.yaml   # then strip/
 helm upgrade mw-agent middleware-labs/mw-kube-agent-v3 -n mw-agent-ns -f mw-values.yaml --set global.mw.apiKey="$MW_API_KEY"
 kubectl rollout restart deployment mw-kube-agent-config-updater -n mw-agent-ns
 ```
-Prefer `-f values.yaml` over `--reuse-values` (the docs warn `--reuse-values` can miss keys added in newer chart versions).
+Prefer `-f values.yaml`, or `--reset-then-reuse-values` on Helm 3.14+, over `--reuse-values`. `--reuse-values` keeps the *old* chart's defaults, including the agent image tag, so the agent itself isn't upgraded (*verified* by rendering chart 1.8.8 with 1.8.7's values).
 ```bash
 helm uninstall mw-agent -n mw-agent-ns
 kubectl delete namespace mw-agent-ns
