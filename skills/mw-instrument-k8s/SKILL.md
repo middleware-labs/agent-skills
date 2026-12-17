@@ -2,7 +2,7 @@
 name: mw-instrument-k8s
 description: Install, upgrade and configure the Middleware Kubernetes agent (Helm chart mw-kube-agent-v3 in namespace mw-agent-ns) and Middleware auto-instrumentation (OpenTelemetry Operator, cert-manager, per-workload inject annotations) on EKS, GKE, AKS, OpenShift, k3s, kind or any cluster; generate Helm values, Argo CD/Flux manifests or Terraform; and wire application pods to the agent service. Use when asked to monitor a Kubernetes cluster with Middleware, enable APM auto-instrumentation for pods, or fix/upgrade an existing mw-kube-agent install.
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   author: middleware-labs
   repository: https://github.com/middleware-labs/agent-skills
   tags: middleware,kubernetes,helm,k8s,auto-instrumentation,opentelemetry-operator,eks,gke,aks
@@ -15,7 +15,8 @@ metadata:
 
 - `helm install/upgrade`, `kubectl apply/delete` change a live cluster. **Print the exact command and the current kube context (`kubectl config current-context`) and get the user's confirmation before running them.** In GitOps repos, write manifests/values instead of running Helm.
 - Copy chart names, value keys, annotations and resource names exactly from `references/`. Don't invent Helm values — if you need one that isn't documented here, read the chart: `helm show values middleware-labs/mw-kube-agent-v3`.
-- Never put the API key in a committed `values.yaml`. Use `--set` from an env var, a Kubernetes Secret, or the GitOps tool's secret mechanism (SOPS, External Secrets, Sealed Secrets).
+- Never put the API key in a committed `values.yaml`. Use `--set global.mw.apiKey="$MW_API_KEY"` with the value loaded by the `mw-setup` loader, a Kubernetes Secret, or the GitOps tool's secret mechanism (SOPS, External Secrets, Sealed Secrets). Never type the key value into a command, and never read or show `helm get values` output that still contains it.
+- Never pipe a downloaded script into a shell. Prefer Helm; if a script is needed, download it, show the user what it is, and run it after they approve.
 - Only one Middleware agent install per cluster. Don't also install the Linux host agent on the nodes.
 - **Check the live docs.** Before applying a setup, fetch the docs page named on the reference's `Source:` line (`.md` URL) or find it via https://docs.middleware.io/llms.txt. Items the reference marks *verified* win over the docs. Otherwise prefer the docs and tell the user about any difference. See `mw-setup/references/docs.md`.
 

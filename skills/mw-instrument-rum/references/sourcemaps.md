@@ -10,11 +10,11 @@ Emit maps: Webpack `devtool: "source-map"`, Next.js `productionBrowserSourceMaps
 CLI (CI step after build, before cleanup/deploy):
 ```bash
 npm install -g @middleware.io/sourcemap-uploader
-sourcemap-uploader upload \
-  --apiKey=<rum_account_key> \
+MW_API_KEY="$MW_RUM_TOKEN" sourcemap-uploader upload \
   --path="/path/to/sourcemaps" \
   --appVersion="1.0.0"
 ```
+The uploader reads the key from env `MW_API_KEY`; give it the RUM token from a CI secret or the `mw-setup` loader (`MW_RUM_TOKEN`), never inline in the command.
 `--appVersion` **must equal** `defaultAttributes["app.version"]` in `Middleware.track`; omitted → "latest". Flags: `-k/--apiKey` (or env `MW_API_KEY`), `-av/--appVersion`, `-p/--path`, `-bu/--backendUrl` (`.../api/v1/rum/getSasUrl`), `-bp/--basePath`, `-d/--deleteAfterUpload` (keeps maps off the public server).
 
 Webpack plugin:
@@ -34,7 +34,7 @@ Derive `appVersion` from one source (package.json version or git SHA) for both t
 ```groovy
 plugins { id 'io.github.middleware-labs.sourcemap' version '1.0.1' }
 middlewareSourcemap {
-    apiKey = '<rum_account_key>'
+    apiKey = System.getenv('MW_RUM_TOKEN')   // CI secret; don't commit the token
     backendUrl = 'https://app.middleware.io/api/v1/rum/getSasUrl'
 }
 ```
@@ -43,6 +43,6 @@ Run `./gradlew uploadMiddlewareMappingRelease` after `assembleRelease`.
 ## iOS (dSYM)
 
 ```bash
-npx @middleware.io/sourcemap-uploader upload-dsym -k <rum_account_key> -av <app-version> -p <path to .dSYM | .zip | dir>
+npx @middleware.io/sourcemap-uploader upload-dsym -k "$MW_RUM_TOKEN" -av <app-version> -p <path to .dSYM | .zip | dir>
 ```
 Add as an Xcode Run Script build phase or CI step for Release builds.

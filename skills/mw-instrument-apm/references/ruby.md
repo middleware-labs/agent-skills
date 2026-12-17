@@ -29,7 +29,7 @@ Rails: put it in `config/environment.rb` **before** `Rails.application.initializ
 OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:9320 \
 OTEL_SERVICE_NAME="<svc>" \
 OTEL_RESOURCE_ATTRIBUTES=project.name="<proj>" \
-MW_API_KEY="<MW_API_KEY>" \
+MW_API_KEY="$MW_API_KEY" \
 bundle exec puma -C config/puma.rb
 ```
 
@@ -37,7 +37,7 @@ bundle exec puma -C config/puma.rb
 
 Add the Middleware buildpack **before** the app's language buildpack, then:
 ```bash
-heroku config:add MW_API_KEY=<MW_API_KEY>
+heroku config:add MW_API_KEY="$MW_API_KEY"
 heroku config:add MW_TARGET=https://<MW_UID>.middleware.io:443
 heroku labs:enable runtime-dyno-metadata
 ```

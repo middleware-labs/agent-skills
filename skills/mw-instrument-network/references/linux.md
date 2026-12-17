@@ -12,13 +12,12 @@ Pass `references/prerequisites.md` first. Needs agent **2.0.1 or later**.
 
 ## New install
 
-Use the install command in `mw-instrument-host/references/linux.md` and add the variable:
+Download and review the install script as in `mw-instrument-host/references/linux.md` (never pipe it into a shell), then, after the user approves, run it with the variable added. The key comes from the `mw-setup` loader, never typed into the command:
 
 ```bash
-MW_API_KEY="<MW_API_KEY>" \
-MW_TARGET="https://<MW_UID>.middleware.io:443" \
+mw_load   # paste the loader from mw-setup/references/discovery.md
 MW_AGENT_FEATURES_CLOUD_NETWORK_MONITORING=true \
-bash -c "$(curl -L https://install.middleware.io/scripts/deb-install.sh)"   # rpm-install.sh on RPM systems
+bash "$HOME/.cache/mw-install/deb-install.sh"   # rpm-install.sh on RPM systems
 ```
 
 ## Existing agent

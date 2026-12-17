@@ -2,7 +2,7 @@
 name: mw-instrument-llmo
 description: Instrument LLM and AI-agent applications with Middleware LLM Observability — the first-party Python SDK middleware-llmobs (OpenInference instrumentors for OpenAI, Anthropic, LangChain, LlamaIndex, Bedrock, etc.), or Traceloop/OpenLLMetry and OpenLIT for Node.js, Next.js, Go, Ruby — capturing prompts, completions, token usage, cost, latency, sessions, users, RAG steps and evaluations. Use when asked to monitor, trace, or debug LLM calls, AI agents, RAG pipelines, or GenAI apps in Middleware.
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
   author: middleware-labs
   repository: https://github.com/middleware-labs/agent-skills
   tags: middleware,llm-observability,llmobs,genai,openai,anthropic,langchain,openinference,traceloop,openlit

@@ -7,7 +7,12 @@ Installer is an **EXE** (not MSI): `https://github.com/middleware-labs/mw-agent/
 
 ```powershell
 Invoke-WebRequest -Uri https://github.com/middleware-labs/mw-agent/releases/latest/download/mw-windows-agent-setup.exe -OutFile mw-windows-agent-setup.exe
-Start-Process -FilePath .\mw-windows-agent-setup.exe -Wait -ArgumentList "/S /MW_API_KEY='<MW_API_KEY>' /MW_TARGET='https://<MW_UID>.middleware.io:443'"
+Get-AuthenticodeSignature .\mw-windows-agent-setup.exe | Format-List Status,SignerCertificate
+Get-FileHash .\mw-windows-agent-setup.exe -Algorithm SHA256
+```
+The release's `checksums.txt` doesn't list the EXE. Show the user the signature status and hash, and run it only after they approve. Set `MW_API_KEY` / `MW_TARGET` in the session first (from `$env:` or the user's credentials file, never typed into the command by you):
+```powershell
+Start-Process -FilePath .\mw-windows-agent-setup.exe -Wait -ArgumentList "/S /MW_API_KEY='$env:MW_API_KEY' /MW_TARGET='$env:MW_TARGET'"
 ```
 GUI: run as Administrator and enter key + target.
 

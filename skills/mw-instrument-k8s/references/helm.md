@@ -79,13 +79,20 @@ Find the installed version with `helm list -n mw-agent-ns`. After an upgrade acr
 
 ## Upgrade / uninstall
 
+Helm 3.14+ (`helm version --short`): the key stays in the release, so neither you nor a file ever holds it. Add `--set` only for values that change:
 ```bash
 helm repo update middleware-labs
-helm get values mw-agent -n mw-agent-ns -o yaml > mw-values.yaml   # then strip/secret the apiKey
-helm upgrade mw-agent middleware-labs/mw-kube-agent-v3 -n mw-agent-ns -f mw-values.yaml --set global.mw.apiKey="$MW_API_KEY"
+helm upgrade mw-agent middleware-labs/mw-kube-agent-v3 -n mw-agent-ns --reset-then-reuse-values
 kubectl rollout restart deployment mw-kube-agent-config-updater -n mw-agent-ns
 ```
-Prefer `-f values.yaml`, or `--reset-then-reuse-values` on Helm 3.14+, over `--reuse-values`. `--reuse-values` keeps the *old* chart's defaults, including the agent image tag, so the agent itself isn't upgraded (*verified* by rendering chart 1.8.8 with 1.8.7's values).
+Older Helm: strip the key before the values reach a file, and pass it back from the `mw-setup` loader. Don't read or show the values with the key in them:
+```bash
+mw_load   # paste the loader from mw-setup/references/discovery.md
+( umask 077; helm get values mw-agent -n mw-agent-ns -o yaml | sed -E '/^[[:space:]]*apiKey:/d' > mw-values.yaml )
+helm upgrade mw-agent middleware-labs/mw-kube-agent-v3 -n mw-agent-ns -f mw-values.yaml --set global.mw.apiKey="$MW_API_KEY"
+rm -f mw-values.yaml
+```
+Don't use plain `--reuse-values`. It keeps the *old* chart's defaults, including the agent image tag, so the agent itself isn't upgraded (*verified* by rendering chart 1.8.8 with 1.8.7's values).
 ```bash
 helm uninstall mw-agent -n mw-agent-ns
 kubectl delete namespace mw-agent-ns
@@ -98,4 +105,4 @@ kubectl delete namespace mw-agent-ns
 - **Karpenter / tainted nodes**: add tolerations so the DaemonSet lands on every node.
 - **OOMKilled / CrashLoop**: raise the agent's requests/limits via values (check `helm show values` for the exact keys).
 - **Windows / PowerShell & Argo CD** have dedicated pages: `/agent-installation/kubernetes/kubernetes-ms-powershell`, `/agent-installation/kubernetes/kubernetes-argocd`.
-- **Script alternative** (no Helm): `MW_API_KEY=... MW_TARGET=https://<MW_UID>.middleware.io:443 bash -c "$(curl -L https://install.middleware.io/scripts/mw-kube-agent-install.sh)"`.
+- **Script alternative** (no Helm; prefer Helm): `https://install.middleware.io/scripts/mw-kube-agent-install.sh`. No checksum is published, so never pipe it into a shell. Download it to a file, show the user its size, SHA-256 and the commands it runs, and after they approve run `bash mw-kube-agent-install.sh` with `MW_API_KEY` / `MW_TARGET` exported by the `mw-setup` loader.

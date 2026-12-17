@@ -16,7 +16,7 @@ Don't commit the jar unless the repo already vendors agents; prefer downloading 
 
 Host mode:
 ```bash
-MW_API_KEY="<MW_API_KEY>" \
+MW_API_KEY="$MW_API_KEY" \
 java -javaagent:/PATH/TO/middleware-javaagent-{version}.jar \
   -Dotel.service.name={APM-SERVICE-NAME} \
   -Dotel.resource.attributes=project.name={APM-PROJECT-NAME} \

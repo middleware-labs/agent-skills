@@ -2,7 +2,7 @@
 name: mw-instrument-otel
 description: Send existing OpenTelemetry data (traces, metrics, logs) to Middleware — configure OTel SDK env vars, OpenTelemetry Collector exporters, or agents like Fluent Bit/Fluentd to export OTLP to the Middleware OTLP endpoint (your-uid.middleware.io:443) with the authorization header, or route through a local Middleware agent on ports 9319/9320. Use when a project already uses OpenTelemetry or an OTel Collector, when a language has no Middleware SDK, or when asked to "point OTel at Middleware", add a Middleware exporter, or ship logs via OTLP.
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
   author: middleware-labs
   repository: https://github.com/middleware-labs/agent-skills
   tags: middleware,opentelemetry,otlp,collector,traces,metrics,logs,fluent-bit

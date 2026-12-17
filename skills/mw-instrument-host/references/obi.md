@@ -86,7 +86,11 @@ The upgrade leaves the standalone `obi-agent` running, and services traced throu
 2. Run the prerequisite checks, then upgrade the agent (`linux.md`).
 3. Remove the old service. Tracing for those services pauses until step 4:
    ```bash
-   sudo bash -c "$(curl -fsSL https://install.middleware.io/scripts/install-obi.sh)" -- --uninstall
+   D="$HOME/.cache/mw-install"; mkdir -p -m 700 "$D"
+   curl -fsSL -o "$D/install-obi.sh" https://install.middleware.io/scripts/install-obi.sh
+   ls -l "$D/install-obi.sh"; grep -nE 'uninstall|rm |systemctl' "$D/install-obi.sh" | head -30
+   # after the user approves:
+   sudo bash "$D/install-obi.sh" --uninstall
    ```
 4. Turn on eBPF APM and select the same services, as above.
 5. Confirm traces are back before doing the next host.

@@ -13,13 +13,15 @@ go get github.com/middleware-labs/golang-apm@latest
 ```go
 import (
     "context"
+    "os"
+
     track "github.com/middleware-labs/golang-apm/tracker"
 )
 
 func main() {
     config, err := track.Track(
         track.WithConfigTag(track.Service, "YOUR_SERVICE_NAME"),
-        track.WithConfigTag(track.Token, "<MW_API_KEY>"),
+        track.WithConfigTag(track.Token, os.Getenv("MW_API_KEY")),
         // agentless only:
         // track.WithConfigTag("target", "https://<MW_UID>.middleware.io:443"),
     )
