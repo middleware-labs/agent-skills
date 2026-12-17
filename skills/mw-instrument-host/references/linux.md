@@ -8,7 +8,7 @@ Middleware doesn't publish checksums for its install scripts, so never pipe one 
 
 1. Download and show (`deb-install.sh` on Debian / Ubuntu, `rpm-install.sh` on RHEL / CentOS / Amazon Linux):
 ```bash
-S=deb-install.sh
+S=deb-install.sh   # S=rpm-install.sh on RHEL / CentOS / Amazon Linux
 D="$HOME/.cache/mw-install"; mkdir -p -m 700 "$D"
 curl -fsSL -o "$D/$S" "https://install.middleware.io/scripts/$S"
 ls -l "$D/$S"; { sha256sum "$D/$S" 2>/dev/null || shasum -a 256 "$D/$S"; }
@@ -18,7 +18,7 @@ grep -nE 'https?://|sudo ' "$D/$S" | head -40
 3. Run it with the key loaded by the `mw-setup` loader (`mw-setup/references/discovery.md`), so the value never appears in the command:
 ```bash
 mw_load   # paste the loader first; exports MW_API_KEY and MW_TARGET without printing them
-bash "$HOME/.cache/mw-install/deb-install.sh"
+bash "$HOME/.cache/mw-install/deb-install.sh"   # rpm-install.sh on RHEL / CentOS / Amazon Linux
 ```
 The script exits with an error if `MW_API_KEY` or `MW_TARGET` is missing. Install log: `/var/log/mw-agent/apt-installation-<epoch>.log`.
 
@@ -85,7 +85,7 @@ Upgrade: re-run the install script (existing config is kept: "Configuration file
 
 Same review step as install, with `deb-uninstall.sh` (Debian/Ubuntu) or `rpm-uninstall.sh` (RHEL family):
 ```bash
-S=deb-uninstall.sh
+S=deb-uninstall.sh   # S=rpm-uninstall.sh on RHEL / CentOS / Amazon Linux
 D="$HOME/.cache/mw-install"; mkdir -p -m 700 "$D"
 curl -fsSL -o "$D/$S" "https://install.middleware.io/scripts/$S"
 ls -l "$D/$S"; grep -nE 'https?://|sudo |rm ' "$D/$S" | head -40
