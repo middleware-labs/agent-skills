@@ -2,7 +2,7 @@
 name: mw-instrument-apm
 description: Instrument backend applications with Middleware APM (traces, metrics, logs, profiling). Detects language, framework, runtime version, package manager, entrypoint and deployment shape (bare host, Docker, Kubernetes, Vercel; AWS Lambda is handled by mw-instrument-lambda), picks host-agent mode or agentless mode, and adds the official Middleware SDK for Node.js, NestJS, Next.js, Python, Java, Go, .NET, PHP or Ruby. Use when asked to add, set up, instrument, fix, or verify Middleware APM, distributed tracing, or application monitoring in a codebase.
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   author: middleware-labs
   repository: https://github.com/middleware-labs/agent-skills
   tags: middleware,apm,tracing,opentelemetry,nodejs,python,java,go,dotnet,php,ruby,nextjs
