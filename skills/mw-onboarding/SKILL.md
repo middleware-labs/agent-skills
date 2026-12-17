@@ -1,8 +1,8 @@
 ---
 name: mw-onboarding
-description: Guide a customer through Middleware onboarding, from a new account to verified data, including people new to observability who only know their problem, such as a slow website, failing requests or a crashing server. Suggests where to start in plain language. Detects what they run (repos, languages, frontend and mobile apps, Kubernetes, hosts, containers, Lambda, databases, LLM libraries, existing OpenTelemetry) and what already reports to Middleware, agrees an ordered plan, then runs the right mw-* skill for each step, checks that data arrived before moving on, and ends with a coverage report. Use when someone is new to Middleware, asks how to get started, where to begin, what they should set up, or to onboard or monitor their whole stack, describes a problem and doesn't know which Middleware product helps, or wants to resume onboarding or find coverage gaps. For a single known task, such as adding APM to one service, use that mw-* skill directly.
+description: Guide a customer through Middleware onboarding, from a new account to verified data, including people new to observability who only know their problem, such as a slow website, failing requests or a crashing server. Suggests where to start in plain language. Detects what they run and can reach (repos, apps running on this machine, Kubernetes contexts, SSH hosts, containers, Lambda, databases, LLM libraries, existing OpenTelemetry) and what already reports to Middleware, recommends what to onboard where, agrees an ordered plan, then runs the right mw-* skill for each step, checks that data arrived before moving on, and ends with a coverage report. Use when someone is new to Middleware, asks how to get started, where to begin, what they should set up, or to onboard or monitor their whole stack, describes a problem and doesn't know which Middleware product helps, or wants to resume onboarding or find coverage gaps. For a single known task, such as adding APM to one service, use that mw-* skill directly.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: middleware-labs
   repository: https://github.com/middleware-labs/agent-skills
   tags: middleware,onboarding,getting-started,planning,coverage,observability
@@ -22,7 +22,7 @@ Customers arrive in one of two ways. Follow the one that fits, and switch if you
 
 - **Route, don't reimplement.** Load the skill that owns a step and follow it. Never write install commands, package names or config from memory, or from this skill.
 - **If a skill isn't installed**, say so and give the command: `npx skills add middleware-labs/agent-skills --skill <name>`. Don't improvise the step.
-- **Discovery is read-only.** Reading the repo is fine. Before querying a cluster, cloud account or remote host, say what you'll check and get the user's OK once.
+- **Discovery is read-only.** Reading the repo and listing local config (Kubernetes context names, SSH host aliases, AWS profile names) is fine. Before connecting to a cluster, cloud account or SSH host, name the targets and get the user's OK once.
 - **Approving the plan doesn't approve the changes in it.** Every confirmation the owning skill asks for (`sudo`, `helm`, deploys, database users, API writes) still applies.
 - **Never print or save keys.** `mw-setup` handles credentials. Ask for each one only when a step needs it.
 - **Never mark a step done unless you saw its data** in Middleware, or the user confirms they see it in the UI. "Installed" and "reporting" are different statuses.
@@ -34,7 +34,10 @@ Customers arrive in one of two ways. Follow the one that fits, and switch if you
 
 1. **Resuming?** Ask for, or look for, a saved progress file (Phase 4). If there is one, re-check its statuses against live data, then continue from the first unfinished step.
 2. **Start from the problem, if they have one.** Use `references/use-cases.md` to pick a starting point and the few questions worth asking. Suggest it before any detailed detection, and say what it will and won't tell them. Then detect only what that step needs.
-3. **Detect** with the checks in `references/detection.md`: the repo first, then the machine, cluster or cloud account the user agrees to.
+3. **Detect** with the checks in `references/detection.md`:
+   1. The repo, and what runs on this machine.
+   2. What the user can reach, from local config: Kubernetes contexts, SSH hosts, AWS profiles. This makes no connections.
+   3. Ask once which of those to check. Then check only those, read-only: workloads and install rights on each cluster, and the OS, agent, apps and `sudo` on each host.
 4. **Check what already reports.** If the Middleware MCP server is connected (`mw-setup/references/mcp.md`), use `get_resources` and `list_rum_applications`. Anything already reporting is done, so don't set it up again.
 5. **Ask only what you couldn't find**, in one short message. Choose from these, reworded for the person:
    - Where does production run? The machine you're on is often a laptop, not the target.
@@ -42,7 +45,15 @@ Customers arrive in one of two ways. Follow the one that fits, and switch if you
    - What do they want to see first: an outage or slow service, infrastructure health, user experience, LLM cost?
    - Who can deploy or has admin access, if not this user?
    - Do any apps handle personal data? This affects session replay and LLM prompt capture.
-6. **Play it back** in a short summary: what runs where, what's already monitored, and what's unknown. Label anything you inferred. Let the user correct it before you plan.
+6. **Play it back**, one row per place, with what you'd suggest for each. Use `references/detection.md` section 5 to turn processes, ports and images into suggestions:
+
+   | Where | Access | Found | In Middleware | Suggest |
+   |---|---|---|---|---|
+   | `staging` cluster | kubectl, can install | 14 deployments: Node.js and Python apps, Postgres, Redis | Not reporting | Kubernetes agent, then auto-instrumentation |
+   | `web-1` (SSH) | SSH, `sudo` without a password | Ubuntu 22.04, nginx, a Java app on 8080 | Not reporting | Host agent, then APM for the Java app |
+   | This Mac | Local | Next.js dev server on 3000, from the `shop-web` repo | Not reporting | RUM and APM in `shop-web` |
+
+   Label anything you inferred, and list what you couldn't check and why, such as a host that needs a password. Let the user correct it before you plan.
 
 If there's no code or environment to inspect, run this phase as a conversation and plan from the answers.
 
