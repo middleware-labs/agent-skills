@@ -2,7 +2,7 @@
 name: mw-instrument-host
 description: Install, configure, upgrade or remove the Middleware infrastructure (host) agent on Linux (Debian/Ubuntu, RHEL/CentOS/Amazon Linux), Docker hosts, Windows, macOS, and AWS ECS (EC2 daemon or Fargate sidecar), including host tags, proxy settings, log collection, and zero-code service instrumentation with OBI (eBPF), built into the agent from 2.0.1, or the OTel Injector. Use when asked to monitor a server, VM, EC2 instance, Docker host, Windows machine, Mac, or ECS cluster with Middleware, or to install/repair the mw-agent.
 metadata:
-  version: "0.1.3"
+  version: "0.1.4"
   author: middleware-labs
   repository: https://github.com/middleware-labs/agent-skills
   tags: middleware,infrastructure,host-agent,linux,docker,windows,macos,ecs,logs
