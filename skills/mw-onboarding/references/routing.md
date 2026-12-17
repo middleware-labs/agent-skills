@@ -57,6 +57,7 @@ Agentless APM, Lambda, RUM and LLM Observability don't need an agent. If the cus
 | Another vendor's agent or SDK is present | Ask: replace it or run side by side? Two tracers in one process can conflict, so try one non-production service first. Don't remove anything unasked |
 | "What calls what?": APM or network monitoring | APM for requests between instrumented services. Network monitoring for everything else, including databases, third parties and uninstrumented services |
 | Many similar services or hosts | Do one end to end, then roll out through their IaC or config management |
+| Linux host reached over SSH | `mw-instrument-host` for that host. Run its commands over SSH only if `sudo` works without a password and the user approves. Otherwise give the user the commands to run there |
 
 ## Common shapes
 

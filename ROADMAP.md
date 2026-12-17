@@ -60,6 +60,7 @@ Next:
 
 - [ ] Run it end to end on a Kubernetes app and on a VM app with a frontend. Record whether it finds every service, picks the right skills, keeps each skill's confirmations, and resumes from a saved progress file.
 - [ ] Test with beginner prompts ("my website feels slow", "my server keeps crashing", "I don't know what I need"). Check that it suggests one step, avoids unexplained jargon, and is honest about what the data can't show.
+- [ ] Access discovery (0.2.0): with several kube contexts and SSH hosts, check that it lists them without connecting, asks once, and recommends per target. The host check was run on macOS, minimal Debian and over SSH, and the cluster checks on one DOKS cluster; check it on a real fleet, and with hosts that need a password.
 - [ ] Check triggering: "get started with Middleware" should load `mw-onboarding`, "where is my API key" `mw-setup`, and "add APM to this service" `mw-instrument-apm`.
 - [ ] Update `references/routing.md` whenever a skill is added, or its scope changes.
 

@@ -48,32 +48,87 @@ Then read the manifests and deploy files that matter. In a monorepo, list each d
 | OpenTelemetry in code or a Collector config | Reuse it | That it's enabled, or where it exports |
 | Another vendor's SDK | Migration or side-by-side | That it should be removed. Ask, and leave it unless told |
 
-## 2. This machine
+## 2. What the user can reach (local files, no connections)
 
-Ask first whether this is a machine to monitor. A developer laptop usually isn't.
-
-```bash
-uname -sm; [ -r /etc/os-release ] && grep -E '^(ID|VERSION_ID)=' /etc/os-release
-command -v systemctl >/dev/null && systemctl is-active mw-agent mw-agent-opamp
-command -v docker >/dev/null && docker ps --format '{{.Names}}\t{{.Image}}'
-[ "$(uname -s)" = Linux ] && ps -eo comm= | sort | uniq -c | sort -rn | head -30
-```
-
-On Windows or macOS, use the checks in `mw-instrument-host`.
-
-## 3. Cluster (after the user's OK)
+List the targets before checking any of them. These commands read local config only and print names, not credentials.
 
 ```bash
-kubectl config current-context        # local only. Confirm it's the right cluster before going on
-kubectl get nodes -o wide
-kubectl get deploy,statefulset,daemonset -A
-helm list -A | grep -i mw
-kubectl get crd | grep opentelemetry.io
+echo "kubernetes contexts (* = current):"
+command -v kubectl >/dev/null && kubectl config get-contexts --no-headers 2>/dev/null | awk '{print ($1=="*" ? "* "$2 : "  "$1)}'
+echo "ssh hosts:"
+find ~/.ssh -maxdepth 2 -type f \( -name config -o -path '*/config.d/*' \) -exec cat {} + 2>/dev/null | awk 'tolower($1)=="host"{for(i=2;i<=NF;i++) if($i !~ /[*?!]/) print "  "$i}' | sort -u
+echo "aws profiles:"
+command -v aws >/dev/null && aws configure list-profiles 2>/dev/null | sed 's/^/  /'
 ```
 
-## 4. AWS (after the user's OK)
+Show the lists and ask **once** which to check, naming each one. Names like `prod` deserve a second look: read-only checks are safe, but confirm the user means it. Skip anything they don't pick.
 
-Confirm the account and region with the user first.
+## 3. Host check: this machine or an SSH host
+
+The same read-only check works on macOS and Linux, here or over SSH. It reports the OS and kernel, whether the Middleware agent already runs, containers, servers listening on TCP ports, runtimes and databases, and whether `sudo` works without a password.
+
+```sh
+procs() { if command -v ps >/dev/null; then ps -eo comm=; else cat /proc/[0-9]*/comm 2>/dev/null; fi | awk -F/ '{print $NF}'; }
+uname -srm; [ -r /etc/os-release ] && grep -E '^PRETTY_NAME=' /etc/os-release
+procs | grep -qx mw-agent && echo "mw-agent: running" || echo "mw-agent: not running"
+command -v docker >/dev/null && docker ps --format '{{.Names}}\t{{.Image}}' 2>/dev/null
+echo "listening (name pid port):"
+if command -v ss >/dev/null; then
+  ss -ltnpH 2>/dev/null | awk '{n=split($4,a,":"); m="?"; d="?"; if (match($0,/\(\("[^"]+"/)) m=substr($0,RSTART+3,RLENGTH-4); if (match($0,/pid=[0-9]+/)) d=substr($0,RSTART+4,RLENGTH-4); print m, d, a[n]}' | sort -u
+elif command -v lsof >/dev/null; then
+  lsof -nP -iTCP -sTCP:LISTEN 2>/dev/null | awk 'NR>1{n=split($9,a,":"); print $1, $2, a[n]}' | sort -u
+else
+  echo "(no ss or lsof here)"
+fi
+echo "runtimes and databases:"
+procs | grep -Ex 'node|bun|deno|python[0-9.]*|java|ruby|php(-fpm)?[0-9.]*|dotnet|beam\.smp|postgres|mysqld|mariadbd|mongod|redis-server|valkey-server|nginx|httpd|apache2|caddy|otelcol[a-z-]*|datadog-agent|newrelic-infra' | sort | uniq -c
+sudo -n true 2>/dev/null && echo "sudo: works without a password" || echo "sudo: needs a password or isn't allowed"
+```
+
+- **This machine:** run it as is. Ask whether it's a machine to monitor: a laptop usually isn't, but the apps running on it show which projects to instrument. To find the project a server runs from, use its PID: `lsof -a -p <PID> -d cwd -Fn | sed -n 's/^n//p'` on macOS, `readlink /proc/<PID>/cwd` on Linux.
+- **An SSH host:** pipe the same block to `ssh -o BatchMode=yes -o ConnectTimeout=5 <host> sh -s`. `BatchMode` never prompts for a password and refuses unknown host keys. If it fails, report the host as "can't connect without a prompt", and don't retry with weaker options.
+- Without root, ports and names of other users' processes may be missing. Say so, rather than running discovery with `sudo`.
+- On Windows, use the checks in `mw-instrument-host`.
+
+## 4. Kubernetes (contexts the user picked)
+
+Repeat for each picked context, with `--context`:
+
+```bash
+C=<context>
+kubectl --context "$C" get nodes -o wide            # count, OS and kernel; network monitoring needs Linux kernels it supports
+kubectl --context "$C" auth can-i create clusterrolebindings 2>/dev/null
+kubectl --context "$C" auth can-i create customresourcedefinitions 2>/dev/null
+helm --kube-context "$C" list -A 2>/dev/null | grep -iE 'mw|middleware|opentelemetry|datadog|newrelic|dynatrace'
+kubectl --context "$C" get crd -o name | grep -E 'opentelemetry\.io'
+kubectl --context "$C" get deploy,statefulset,daemonset -A --no-headers \
+  -o custom-columns='NS:.metadata.namespace,KIND:.kind,NAME:.metadata.name,IMAGES:.spec.template.spec.containers[*].image'
+```
+
+Both `can-i` checks must say `yes` to install the agent: the chart creates cluster-wide resources. If either says `no`, the plan step is "ask a cluster admin", or the GitOps repo if they deploy that way. Skip `kube-system` and other system namespaces when you read workloads.
+
+## 5. From what's running to a suggestion
+
+Use this for process names, ports and container images from sections 3 and 4. It's a hint: confirm with the user before you plan around it.
+
+| Seen | Suggests | Check |
+|---|---|---|
+| `mw-agent` process, `mw-agent` Helm release | Already installed | Whether it reports (section 7). If not, `mw-troubleshoot` |
+| A Linux host or Docker host the user runs | Infrastructure agent: `mw-instrument-host` | Whether it's a Kubernetes node. Then use the Kubernetes agent instead |
+| A cluster the user can install to | Kubernetes agent: `mw-instrument-k8s` | Existing Middleware or another vendor's agent |
+| `node`, `python`, `java`, `ruby`, `php-fpm`, `dotnet`, `beam.smp` serving a port, or an app image | APM for that service | Its project, language and framework, from the repo |
+| `next`, or a dev server on 3000, 4200, 5173 or 8080 that serves pages | RUM for the browser, APM for a server side | Whether the user can change the pages |
+| `postgres`, `mysqld`, `mariadbd`, `mongod`, `redis-server`, `valkey-server` on a Linux host | `mw-integrate-db` (experimental) | It runs on the host, not in a container they don't control |
+| A database image in a cluster, or a database on macOS or Windows | No skill yet. Link the database's docs page | |
+| `nginx`, `httpd`, `apache2`, `caddy`, Kafka, RabbitMQ, Elasticsearch | Integration. No skill yet: link its docs page | |
+| `otelcol` process, or a Collector the customer runs | Reuse it: `mw-instrument-otel` | Where it exports today |
+| OpenTelemetry Operator CRDs | In `mw-agent-ns`: part of Middleware auto-instrumentation. Elsewhere: someone else's operator | `mw-instrument-k8s` handles an existing operator |
+| `datadog-agent`, `newrelic-infra`, another vendor's Helm release | Side by side or migration | Don't remove anything unasked |
+| Several services, nodes or hosts talking to each other | Network monitoring: `mw-instrument-network` | Linux kernel version and agent or chart version |
+
+## 6. AWS (profiles the user picked)
+
+Confirm the account and region with the user first. Add `--profile <name>` for a profile other than the default.
 
 ```bash
 aws sts get-caller-identity --query Account --output text
@@ -84,8 +139,8 @@ aws ecs list-clusters --output table
 
 Keep the `--query` on `list-functions`: the full response includes environment variables.
 
-## 5. What Middleware already receives
+## 7. What Middleware already receives
 
 With the MCP server, use `get_resources` and `list_rum_applications`. Load the tool schemas first. Without it, ask the user what they see under Infrastructure, APM → Services and RUM → Applications.
 
-Compare the result with sections 1 to 4: found and reporting is done, found but not reporting goes in the plan, and reporting but not found means a part of their system you should ask about.
+Compare the result with sections 1 to 6: found and reporting is done, found but not reporting goes in the plan, and reporting but not found means a part of their system you should ask about.
