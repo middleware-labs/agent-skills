@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Validates every skills/<name>/SKILL.md: frontmatter shape, naming, and that
-// every `references/<file>.md` mentioned in a skill exists inside that skill.
+// every `references/<file>.md` mentioned in a skill exists inside that skill, and that no
+// skill pipes a download into a shell or writes a key placeholder into commands or code.
 import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 
@@ -43,6 +44,36 @@ for (const dir of skills) {
   // Only same-skill references: `references/foo.md` not preceded by another skill dir.
   for (const m of body.matchAll(/(?<![\w/-])references\/([\w.-]+\.md)/g)) {
     if (!existsSync(join(root, dir, "references", m[1]))) err(dir, `referenced file references/${m[1]} does not exist`);
+  }
+
+  checkSecurity(dir);
+}
+
+// Patterns that skills.sh security audits flag (Snyk E004 / W007), so they don't creep back.
+function checkSecurity(dir) {
+  const refs = join(root, dir, "references");
+  const files = ["SKILL.md", ...(existsSync(refs) ? readdirSync(refs).filter((f) => f.endsWith(".md")).map((f) => `references/${f}`) : [])];
+  // A download from a URL piped or substituted straight into a shell/interpreter.
+  const fetchToShell = [
+    /\b(curl|wget)\b[^\n]*https?:\/\/[^\n]*\|\s*(sudo\s+(-\S+\s+)*)?(ba|z|da)?sh\b/,
+    /\b(ba|z)?sh\s+-c\s+["']?\$\(\s*(curl|wget)\b[^\n]*https?:\/\//,
+    /\b(iwr|Invoke-WebRequest|irm|Invoke-RestMethod)\b[^\n]*\|\s*(iex|Invoke-Expression)\b/i,
+  ];
+  // A literal key placeholder written into a command or code (env listings in untyped fences are allowed).
+  const codeLangs = /^(bash|sh|shell|zsh|console|powershell|ps1|pwsh|python|py|js|javascript|ts|typescript|tsx|jsx|go|csharp|cs|java|ruby|rb|groovy|kotlin|kts|php)$/;
+  const keyLiteral = /<(MW_API_KEY|MW_PUBLIC_API_KEY|rum_account_key|api[-_]?key)>/i;
+  for (const rel of files) {
+    const lines = readFileSync(join(root, dir, rel), "utf8").split("\n");
+    let lang = null;
+    lines.forEach((line, i) => {
+      const fence = line.match(/^\s*```(\S*)/);
+      if (fence) { lang = lang === null ? fence[1] || "" : null; return; }
+      const at = `${rel}:${i + 1}`;
+      if (fetchToShell.some((re) => re.test(line)))
+        err(dir, `${at} pipes a download into a shell; download to a file, show it, and run it after the user approves`);
+      if (lang !== null && codeLangs.test(lang) && keyLiteral.test(line))
+        err(dir, `${at} writes a key placeholder into ${lang} code; read it from the environment ("$MW_API_KEY", process.env, os.environ)`);
+    });
   }
 }
 

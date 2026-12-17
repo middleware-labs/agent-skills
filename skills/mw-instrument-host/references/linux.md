@@ -4,21 +4,25 @@ Source: https://docs.middleware.io/get-started/agent/linux.md · scripts at inst
 
 ## Install
 
-Debian / Ubuntu:
+Middleware doesn't publish checksums for its install scripts, so never pipe one into a shell. Download it, show the user what it is, and run it only after they approve.
+
+1. Download and show (`deb-install.sh` on Debian / Ubuntu, `rpm-install.sh` on RHEL / CentOS / Amazon Linux):
 ```bash
-MW_API_KEY="<MW_API_KEY>" \
-MW_TARGET="https://<MW_UID>.middleware.io:443" \
-bash -c "$(curl -L https://install.middleware.io/scripts/deb-install.sh)"
+S=deb-install.sh
+D="$HOME/.cache/mw-install"; mkdir -p -m 700 "$D"
+curl -fsSL -o "$D/$S" "https://install.middleware.io/scripts/$S"
+ls -l "$D/$S"; { sha256sum "$D/$S" 2>/dev/null || shasum -a 256 "$D/$S"; }
+grep -nE 'https?://|sudo ' "$D/$S" | head -40
 ```
-RHEL / CentOS / Amazon Linux:
+2. Tell the user the URL, size and SHA-256, and what it downloads and runs with sudo. Wait for approval.
+3. Run it with the key loaded by the `mw-setup` loader (`mw-setup/references/discovery.md`), so the value never appears in the command:
 ```bash
-MW_API_KEY="<MW_API_KEY>" \
-MW_TARGET="https://<MW_UID>.middleware.io:443" \
-bash -c "$(curl -L https://install.middleware.io/scripts/rpm-install.sh)"
+mw_load   # paste the loader first; exports MW_API_KEY and MW_TARGET without printing them
+bash "$HOME/.cache/mw-install/deb-install.sh"
 ```
 The script exits with an error if `MW_API_KEY` or `MW_TARGET` is missing. Install log: `/var/log/mw-agent/apt-installation-<epoch>.log`.
 
-Optional installer env vars (prefix the command):
+Optional installer env vars (export them, or prefix the `bash` command):
 
 | Var | Effect |
 |---|---|
@@ -79,7 +83,12 @@ Upgrade: re-run the install script (existing config is kept: "Configuration file
 
 ## Uninstall
 
+Same review step as install, with `deb-uninstall.sh` (Debian/Ubuntu) or `rpm-uninstall.sh` (RHEL family):
 ```bash
-bash -c "$(curl -L https://install.middleware.io/scripts/deb-uninstall.sh)"   # Debian/Ubuntu
-bash -c "$(curl -L https://install.middleware.io/scripts/rpm-uninstall.sh)"   # RHEL family
+S=deb-uninstall.sh
+D="$HOME/.cache/mw-install"; mkdir -p -m 700 "$D"
+curl -fsSL -o "$D/$S" "https://install.middleware.io/scripts/$S"
+ls -l "$D/$S"; grep -nE 'https?://|sudo |rm ' "$D/$S" | head -40
+# after the user approves:
+bash "$D/$S"
 ```

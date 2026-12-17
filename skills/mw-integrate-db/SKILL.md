@@ -2,7 +2,7 @@
 name: mw-integrate-db
 description: EXPERIMENTAL. Set up Middleware database integrations (PostgreSQL, MySQL/MariaDB, MongoDB, Redis/Valkey) on a Linux host that runs the Middleware host agent, without the UI. Detects databases on the host, prepares the database (stats extensions, least-privilege monitoring user), saves the integration through the Middleware agent-settings REST API, and verifies the agent starts collecting. Use when asked to monitor, integrate, connect, or fix a database integration in Middleware on a VM or bare-metal host.
 metadata:
-  version: "0.1.3"
+  version: "0.1.4"
   author: middleware-labs
   repository: https://github.com/middleware-labs/agent-skills
   tags: middleware,database,integration,postgresql,mysql,mariadb,mongodb,redis,linux,experimental
@@ -22,7 +22,7 @@ Configures DB integrations for the **Linux host agent** through the same REST AP
 - **Always GET before POST.** Save the current host setting to a local backup file first. Change only the one integration key you're configuring.
 - Confirm before any `sudo`, database restart, `CREATE USER`/`GRANT`, or API write. Show the planned payload with passwords masked.
 - Prefer a dedicated least-privilege monitoring user with a generated password over superuser/root credentials. Generate passwords locally (`openssl rand -hex 20`), pass them via stdin or files with mode `600`, and never print them, put them in chat, or commit them.
-- The public API key is not the ingestion key (see `mw-setup/references/credentials.md`). Read it from `MW_PUBLIC_API_KEY`; if the user pastes it into chat, use it and remind them to rotate it afterwards.
+- The public API key is not the ingestion key (see `mw-setup/references/credentials.md`). Read it from `MW_PUBLIC_API_KEY` (the `mw-setup` loader) and use it as `"$MW_PUBLIC_API_KEY"`. If it's missing, ask the user to add it to `~/.config/middleware/credentials.env` themselves, not to paste it in chat.
 - Database passwords sent through the API are stored in the Middleware host setting. Say so when asking for confirmation.
 - Never claim data arrived unless you saw it (agent metrics endpoint, MCP query, or the UI).
 - **Check the live docs.** Before applying a setup, fetch the docs page named on the reference's `Source:` line (`.md` URL) or find it via https://docs.middleware.io/llms.txt. Items the reference marks *verified* win over the docs. Otherwise prefer the docs and tell the user about any difference. See `mw-setup/references/docs.md`.

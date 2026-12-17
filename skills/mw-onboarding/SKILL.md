@@ -2,7 +2,7 @@
 name: mw-onboarding
 description: Guide a customer through Middleware onboarding, from a new account to verified data, including people new to observability who only know their problem, such as a slow website, failing requests or a crashing server. Suggests where to start in plain language. Detects what they run and can reach (repos, apps running on this machine, Kubernetes contexts, SSH hosts, containers, Lambda, databases, LLM libraries, existing OpenTelemetry) and what already reports to Middleware, recommends what to onboard where, agrees an ordered plan, then runs the right mw-* skill for each step, checks that data arrived before moving on, and ends with a coverage report. Use when someone is new to Middleware, asks how to get started, where to begin, what they should set up, or to onboard or monitor their whole stack, describes a problem and doesn't know which Middleware product helps, or wants to resume onboarding or find coverage gaps. For a single known task, such as adding APM to one service, use that mw-* skill directly.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
   author: middleware-labs
   repository: https://github.com/middleware-labs/agent-skills
   tags: middleware,onboarding,getting-started,planning,coverage,observability
@@ -24,7 +24,7 @@ Customers arrive in one of two ways. Follow the one that fits, and switch if you
 - **If a skill isn't installed**, say so and give the command: `npx skills add middleware-labs/agent-skills --skill <name>`. Don't improvise the step.
 - **Discovery is read-only.** Reading the repo and listing local config (Kubernetes context names, SSH host aliases, AWS profile names) is fine. Before connecting to a cluster, cloud account or SSH host, name the targets and get the user's OK once.
 - **Approving the plan doesn't approve the changes in it.** Every confirmation the owning skill asks for (`sudo`, `helm`, deploys, database users, API writes) still applies.
-- **Never print or save keys.** `mw-setup` handles credentials. Ask for each one only when a step needs it.
+- **Never print or save keys, and never ask for one in chat.** `mw-setup` handles credentials. When a step needs one that's missing, ask the user to add it to `~/.config/middleware/credentials.env` themselves (`chmod 600`), then re-run its loader.
 - **Never mark a step done unless you saw its data** in Middleware, or the user confirms they see it in the UI. "Installed" and "reporting" are different statuses.
 - **One step at a time.** Finish, verify or park a step before starting the next.
 - **Match their language.** If they describe symptoms rather than tools, or ask what a term means, use plain words and explain a term only when they need it. Never make someone choose between products they don't know: recommend one and say why. With experts, skip the explanations.
@@ -115,7 +115,7 @@ Otherwise, when the plan is finished or the user stops, report:
 2. **Waiting or blocked:** what's left, who has to do it, and the exact next action.
 3. **Not covered:** skipped items and known gaps, including any feature gaps the owning skill lists for that language.
 4. **Changes made:** files, clusters, hosts and accounts touched, what's uncommitted or not yet deployed, and how to roll back.
-5. **Keys to rotate**, if any were pasted into chat.
+5. **Keys to rotate**, if the user pasted any into chat anyway.
 6. **Next:** one or two useful follow-ups, such as rolling out from staging to production.
 
 Don't call onboarding complete while a must-have step is `waiting` or `blocked`.

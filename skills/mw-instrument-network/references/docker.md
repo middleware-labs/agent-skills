@@ -8,12 +8,13 @@ With CNM on, the container needs `--privileged`, `--pid host`, `--network host` 
 
 ## New install
 
+Download and review `docker-install.sh` as in `mw-instrument-host/references/docker.md` (never pipe it into a shell). After the user approves:
+
 ```bash
+mw_load   # paste the loader from mw-setup/references/discovery.md
 env -u MW_PUBLIC_API_KEY -u MW_RUM_TOKEN \
-  MW_API_KEY="<MW_API_KEY>" \
-  MW_TARGET="https://<MW_UID>.middleware.io:443" \
   MW_AGENT_FEATURES_CLOUD_NETWORK_MONITORING=true \
-  bash -c "$(curl -fsSL https://install.middleware.io/scripts/docker-install.sh)"
+  bash "$HOME/.cache/mw-install/docker-install.sh"
 ```
 
 - The script copies **every exported `MW_*` variable** into the container. `env -u` keeps unrelated credentials out of it.

@@ -13,7 +13,7 @@ pip install middleware-llmobs openinference-instrumentation-openai   # + -anthro
 Env:
 ```bash
 OTEL_EXPORTER_OTLP_ENDPOINT="https://<MW_UID>.middleware.io:443"
-OTEL_EXPORTER_OTLP_HEADERS="Authorization=<MW_API_KEY>,X-Trace-Source=openinference"
+OTEL_EXPORTER_OTLP_HEADERS="Authorization=$MW_API_KEY,X-Trace-Source=openinference"   # MW_API_KEY from the mw-setup loader or a secret
 OTEL_SERVICE_NAME="my-llm-app"
 MW_PROJECT_NAME="my-project"   # optional
 ```
@@ -40,11 +40,12 @@ Python:
 pip install traceloop-sdk
 ```
 ```python
+import os
 from traceloop.sdk import Traceloop
 Traceloop.init(
     app_name="my-llm-app",
     api_endpoint="https://<MW_UID>.middleware.io:443",
-    headers={"Authorization": "<MW_API_KEY>", "X-Trace-Source": "traceloop"},
+    headers={"Authorization": os.environ["MW_API_KEY"], "X-Trace-Source": "traceloop"},
 )
 ```
 Node.js (initialize before importing LLM SDKs):
@@ -66,11 +67,12 @@ Go / Ruby: see the Traceloop pages under /llm-observability/traceloop/.
 ## OpenLIT
 
 ```python
+import os
 import openlit
 openlit.init(
     otlp_endpoint="https://<MW_UID>.middleware.io:443",
     application_name="my-llm-app",
-    otlp_headers={"Authorization": "<MW_API_KEY>", "X-Trace-Source": "openlit"},
+    otlp_headers={"Authorization": os.environ["MW_API_KEY"], "X-Trace-Source": "openlit"},
 )
 ```
 

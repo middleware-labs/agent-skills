@@ -2,7 +2,7 @@
 name: mw-setup
 description: Discover, collect and validate Middleware credentials before any instrumentation — the ingestion API key (MW_API_KEY), the target URL (MW_TARGET, https://your-uid.middleware.io:443), the public API key (MW_PUBLIC_API_KEY) and RUM tokens — from env vars, .env files, a user credentials file, or an installed agent; guide the user to provide missing ones safely; validate them against Middleware; and connect the Middleware MCP server to verify data. Use when a user needs to set up or check Middleware credentials or the MCP server, asks where to find their API key or target, hits a 400/401 from Middleware, or when another mw-* skill needs credentials. To plan and run a full onboarding, use mw-onboarding.
 metadata:
-  version: "0.2.3"
+  version: "0.2.4"
   author: middleware-labs
   repository: https://github.com/middleware-labs/agent-skills
   tags: middleware,setup,credentials,api-key,mcp
@@ -17,6 +17,7 @@ Other `mw-*` skills call this one when they need credentials. Goal: get to **val
 
 - Never invent an API key, UID or target URL.
 - Never print a full secret, write it to a tracked file, a commit, or persistent memory. Show only `…last4` plus where it came from.
+- In commands, reference secrets as shell variables (`"$MW_API_KEY"`) set by the loader. Never type a key value into a command.
 - Ask only for the credentials the calling task needs (table below), not all of them up front.
 - Treat the credential types as distinct (`references/credentials.md`). Mixing them up is the #1 setup mistake.
 
@@ -45,11 +46,12 @@ Derive `MW_UID` from `MW_TARGET` and vice versa rather than asking twice. Report
 
 ### 2. Collect what's missing
 
-Tell the user exactly where to get each missing value, then offer these ways to provide it, safest first:
+Tell the user exactly where to get each missing value, then offer these two ways to provide it. Both keep the value out of the conversation:
 
 1. **Export before starting the agent:** `export MW_API_KEY=… MW_TARGET=…`, then restart the agent session. In Claude Code, `! export …` doesn't persist between commands.
 2. **Credentials file:** the user creates `~/.config/middleware/credentials.env` (or a project `.env.local`) with `KEY=value` lines and runs `chmod 600` on it. Then re-run discovery. You never see the value.
-3. **Paste in chat (fallback):** accept it, write it straight to `~/.config/middleware/credentials.env` (mode 600) without echoing it, and tell the user the key is now in the chat transcript and should be rotated once setup is done.
+
+Never ask for a key in chat, and never write, echo or `cat` a key value yourself. If the user pastes one anyway, don't repeat or store it: ask them to put it in the credentials file, and to rotate it once setup is done, because it's now in the chat transcript.
 
 Where to get them:
 - **Ingestion key + target:** Middleware app → **Installation** → pick a platform. The commands there have the real key and target filled in. Also under **Settings → API Keys** (ingestion key).

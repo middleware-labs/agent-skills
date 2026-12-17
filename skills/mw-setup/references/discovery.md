@@ -76,14 +76,13 @@ Observed responses (2026-10-26):
 - OTLP: valid key → `200 {"partialSuccess":{}}`; wrong key → `400 {"code":3,"message":"agent config not found"}`; no header → `400 … token is missing from the header`.
 - REST: valid → `202` with a JSON array of host IDs; invalid → `401 {"error":"invalid API key"}`.
 
-## Saving a pasted value (fallback)
+## Creating the credentials file
 
-Write it without echoing, mode 600:
+You may create the empty file with the right mode. The user adds the values in their own editor; you never write, echo or read them back:
 ```bash
 umask 077; mkdir -p ~/.config/middleware; f=~/.config/middleware/credentials.env
-touch "$f"; chmod 600 "$f"
-# replace or append KEY=value; the value comes from the agent's tool input, never printed back
-grep -v '^MW_PUBLIC_API_KEY=' "$f" > "$f.tmp" || true; printf 'MW_PUBLIC_API_KEY=%s\n' "$VALUE" >> "$f.tmp"; mv "$f.tmp" "$f"
+touch "$f"; chmod 600 "$f"; ls -l "$f"
 ```
+Tell the user to add `KEY=value` lines (for example `MW_API_KEY=…`, `MW_TARGET=https://<MW_UID>.middleware.io:443`), save, and tell you when done. Then re-run the loader and `mw_show`.
 
 For a project `.env.local` / `.env`: `git ls-files --error-unmatch <file>` must fail (untracked), and `git check-ignore -q <file>` must succeed; otherwise add the file to `.gitignore` first.

@@ -17,7 +17,7 @@ CommonJS entrypoint (or a dedicated `instrumentation.js` required on line 1):
 const tracker = require('@middleware.io/node-apm');
 tracker.track({
     serviceName: "your-service-name",
-    accessToken: "<MW_API_KEY>",
+    accessToken: process.env.MW_API_KEY,
     // agentless mode only:
     // target: "https://<MW_UID>.middleware.io:443",
 });

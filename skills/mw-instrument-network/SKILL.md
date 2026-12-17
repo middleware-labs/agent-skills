@@ -2,7 +2,7 @@
 name: mw-instrument-network
 description: Turn on Middleware Cloud Network Monitoring (CNM), which uses eBPF in the Middleware agent to show which services, hosts, containers and pods talk to each other, plus slow or failing TCP connections, retransmits, latency and DNS lookup errors, with no code changes. Covers Linux hosts (deb/rpm), Docker on Linux, and Kubernetes (Helm chart mw-kube-agent-v3). Checks kernel, BTF and agent or chart version first, warns about high-cardinality public-facing hosts, enables it on new or existing agents, and verifies data arrived. Use when asked to set up, enable, fix or verify network monitoring, network or service dependency maps, DNS monitoring, cross-zone or egress traffic visibility, or connection failures between services in Middleware.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   author: middleware-labs
   repository: https://github.com/middleware-labs/agent-skills
   tags: middleware,network,network-monitoring,cnm,ebpf,dns,tcp,linux,docker,kubernetes
@@ -23,6 +23,7 @@ It shows traffic, TCP health and DNS between endpoints. It doesn't show request 
 - **Warn about public-facing machines.** Every remote IP address creates its own metric series. See Phase 1.
 - **One agent per host.** Never add the host agent to Kubernetes nodes to get CNM.
 - **Never print keys.** Agent config, container environments and `helm get values` contain the ingestion key.
+- **Never type a key into a command.** Load it with the `mw-setup` loader and use `"$MW_API_KEY"`. **Never pipe a downloaded script into a shell**: download it, show the user what it is, and run it after they approve.
 - **Check the live docs.** Before applying a setup, fetch the docs page named on the reference's `Source:` line (`.md` URL) or find it via https://docs.middleware.io/llms.txt. Items the reference marks *verified* win over the docs. Otherwise prefer the docs and tell the user about any difference. See `mw-setup/references/docs.md`.
 
 ## Phase 1: Check

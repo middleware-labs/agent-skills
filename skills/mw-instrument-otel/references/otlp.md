@@ -19,7 +19,7 @@ Optional resource attribute: `mw.resource.type=custom`.
 ```bash
 OTEL_SERVICE_NAME=<service-name>
 OTEL_EXPORTER_OTLP_ENDPOINT=https://<MW_UID>.middleware.io:443
-OTEL_EXPORTER_OTLP_HEADERS=authorization=<MW_API_KEY>
+OTEL_EXPORTER_OTLP_HEADERS="authorization=$MW_API_KEY"   # MW_API_KEY from the mw-setup loader or a secret
 OTEL_EXPORTER_OTLP_PROTOCOL=grpc            # or http/protobuf (SDK appends /v1/<signal> to the base endpoint)
 OTEL_TRACES_EXPORTER=otlp
 OTEL_METRICS_EXPORTER=otlp

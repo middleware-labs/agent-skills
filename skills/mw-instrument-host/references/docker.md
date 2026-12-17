@@ -4,15 +4,22 @@ Source: https://docs.middleware.io/get-started/agent/docker.md · image `ghcr.io
 
 ## Install script (recommended)
 
+No checksum is published for the script, so don't pipe it into a shell. Download it, show the user the URL, size, SHA-256 and what it runs, and run it only after they approve:
 ```bash
-MW_API_KEY="<MW_API_KEY>" \
-MW_TARGET="https://<MW_UID>.middleware.io:443" \
-bash -c "$(curl -fsSL https://install.middleware.io/scripts/docker-install.sh)"
+D="$HOME/.cache/mw-install"; mkdir -p -m 700 "$D"
+curl -fsSL -o "$D/docker-install.sh" https://install.middleware.io/scripts/docker-install.sh
+ls -l "$D/docker-install.sh"; { sha256sum "$D/docker-install.sh" 2>/dev/null || shasum -a 256 "$D/docker-install.sh"; }
+grep -nE 'https?://|docker run|sudo ' "$D/docker-install.sh" | head -40
+```
+After approval, run it with the key loaded by the `mw-setup` loader (`mw-setup/references/discovery.md`), never written into the command. The script copies every exported `MW_*` variable into the container, so drop the unrelated ones:
+```bash
+mw_load   # paste the loader first
+env -u MW_PUBLIC_API_KEY -u MW_RUM_TOKEN bash "$HOME/.cache/mw-install/docker-install.sh"
 ```
 It prompts for extra log paths to mount. On Linux it effectively runs:
 ```bash
 docker run -d --name mw-agent-<first5ofkey> --pid host --restart always \
-  -e MW_API_KEY=<MW_API_KEY> -e MW_TARGET=https://<MW_UID>.middleware.io:443 \
+  -e MW_API_KEY -e MW_TARGET \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v /var/log:/var/log \
   -v /var/lib/docker/containers:/var/lib/docker/containers \

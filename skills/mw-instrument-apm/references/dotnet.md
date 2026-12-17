@@ -4,11 +4,16 @@ Source: https://docs.middleware.io/get-started/apm/dotnet.md · .NET 6+ (or .NET
 
 ## Host mode — Linux (auto-instrumentation, no code changes)
 
+No checksum is published for the install script. Download it, show the user its size, SHA-256 and what it downloads, and run it only after they approve:
 ```bash
 curl -sSfL https://install.middleware.io/apm/dotnet/v1.0.0-rc.1/scripts/mw-dotnet-auto-install.sh -O
+ls -l mw-dotnet-auto-install.sh; { sha256sum mw-dotnet-auto-install.sh 2>/dev/null || shasum -a 256 mw-dotnet-auto-install.sh; }
+grep -nE 'https?://|sudo ' mw-dotnet-auto-install.sh | head -30
+```
+After approval (`MW_API_KEY` exported by the `mw-setup` loader, never typed into the command):
+```bash
 sh ./mw-dotnet-auto-install.sh
 chmod +x $HOME/.mw-dotnet-auto/instrument.sh
-MW_API_KEY="<MW_API_KEY>" \
 . $HOME/.mw-dotnet-auto/instrument.sh && \
 OTEL_SERVICE_NAME="{APM-SERVICE-NAME}" \
 dotnet path/to/YourApplication.dll
@@ -21,7 +26,11 @@ Dockerfile: run the install script in the image, then
 Elevated PowerShell:
 ```powershell
 Invoke-WebRequest -Uri https://install.middleware.io/apm/dotnet/iis-full-instrumentation.ps1 -OutFile iis-full-instrumentation.ps1
-.\iis-full-instrumentation.ps1 -OtlpEndpoint 'http://localhost:9320' -ApiKey '<MW_API_KEY>'
+Get-FileHash .\iis-full-instrumentation.ps1 -Algorithm SHA256
+```
+No checksum is published. Show the user the hash and the script (or a `-DetectOnly` run), and run it only after they approve, with `$env:MW_API_KEY` set in the session (never typed into the command by you):
+```powershell
+.\iis-full-instrumentation.ps1 -OtlpEndpoint 'http://localhost:9320' -ApiKey $env:MW_API_KEY
 ```
 Optional flags: `-DetectOnly` (dry run), `-AppPools <names>`, `-OtelVersion <ver>`.
 
@@ -36,11 +45,10 @@ builder.Services.ConfigureMWInstrumentation(builder.Configuration);
 var app = builder.Build();
 Logger.Init(app.Services.GetRequiredService<ILoggerFactory>());
 ```
-`appsettings.json` (put the key in user-secrets / env `MW__ApiKey` in real deployments):
+`appsettings.json`. Leave `ApiKey` out of the file: .NET configuration reads it from env `MW__ApiKey` (or user-secrets locally), so set that from `MW_API_KEY` in the deployment:
 ```json
 {
   "MW": {
-    "ApiKey": "<MW_API_KEY>",
     "TargetURL": "https://<MW_UID>.middleware.io:443",
     "ServiceName": "<service-name>"
   }

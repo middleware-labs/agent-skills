@@ -2,7 +2,7 @@
 name: mw-instrument-host
 description: Install, configure, upgrade or remove the Middleware infrastructure (host) agent on Linux (Debian/Ubuntu, RHEL/CentOS/Amazon Linux), Docker hosts, Windows, macOS, and AWS ECS (EC2 daemon or Fargate sidecar), including host tags, proxy settings, log collection, and zero-code service instrumentation with OBI (eBPF), built into the agent from 2.0.1, or the OTel Injector. Use when asked to monitor a server, VM, EC2 instance, Docker host, Windows machine, Mac, or ECS cluster with Middleware, or to install/repair the mw-agent.
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   author: middleware-labs
   repository: https://github.com/middleware-labs/agent-skills
   tags: middleware,infrastructure,host-agent,linux,docker,windows,macos,ecs,logs
@@ -17,7 +17,8 @@ Kubernetes clusters use `mw-instrument-k8s` instead — never install the host a
 
 - These commands change machines. **Show the exact command and confirm with the user before running anything with `sudo`, installing packages, or touching a remote host.** If you're only producing docs/IaC (Ansible, Terraform user-data, Dockerfiles, task definitions), write the files and don't execute.
 - Copy install commands, paths, service names and ports exactly from `references/`. Never guess a URL under `install.middleware.io`.
-- Resolve `MW_API_KEY` and `MW_TARGET` with `mw-setup` first. Pass them as env vars on the command line or via a secrets manager — never bake them into a committed file.
+- Resolve `MW_API_KEY` and `MW_TARGET` with `mw-setup` first and load them with its loader. Reference them as `"$MW_API_KEY"` / `"$MW_TARGET"`: never type a key value into a command, a file or chat, and never bake one into a committed file.
+- **Never pipe a downloaded script into a shell.** Download it to a file, show the user its URL, size, SHA-256 and what it runs, and execute it only after they approve. Middleware publishes no checksums for its `install.middleware.io` scripts; for GitHub release assets, compare against the release's `checksums.txt` when the asset is listed there.
 - One agent per host. Check for an existing install before installing.
 - **Check the live docs.** Before applying a setup, fetch the docs page named on the reference's `Source:` line (`.md` URL) or find it via https://docs.middleware.io/llms.txt. Items the reference marks *verified* win over the docs. Otherwise prefer the docs and tell the user about any difference. See `mw-setup/references/docs.md`.
 

@@ -31,8 +31,12 @@ Logs: `$tracker->info/warn/debug/error('msg')`.
 
 ## Laravel
 
+No checksum is published. Download it, show the user its size, SHA-256 and what it changes, and run it only after they approve:
 ```bash
-curl -O https://install.middleware.io/apm/php/laravel-instrument.php && sudo php laravel-instrument.php install
+curl -fsSLO https://install.middleware.io/apm/php/laravel-instrument.php
+ls -l laravel-instrument.php; { sha256sum laravel-instrument.php 2>/dev/null || shasum -a 256 laravel-instrument.php; }
+# after the user approves:
+sudo php laravel-instrument.php install
 ```
 `.env` / process env:
 ```
@@ -47,6 +51,8 @@ With PHP-FPM, env vars must reach FPM workers (`env[...]` in the pool config or 
 ## WordPress
 
 ```bash
-curl -O https://install.middleware.io/apm/php/wp-instrument.php
+curl -fsSLO https://install.middleware.io/apm/php/wp-instrument.php
+ls -l wp-instrument.php; { sha256sum wp-instrument.php 2>/dev/null || shasum -a 256 wp-instrument.php; }
+# same review; after the user approves:
 sudo -E MW_SERVICE_NAME=<svc> php wp-instrument.php
 ```

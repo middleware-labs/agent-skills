@@ -21,7 +21,7 @@ middleware-run python app.py
 ```
 Agentless mode:
 ```bash
-export MW_API_KEY='<MW_API_KEY>'
+export MW_API_KEY   # set by the mw-setup loader; never type the value
 export MW_TARGET='https://<MW_UID>.middleware.io:443'
 export MW_SERVICE_NAME='MyPythonApp'
 middleware-run python app.py
@@ -37,10 +37,11 @@ Pitfalls (from the OTel Python guide): auto-reloaders break instrumentation — 
 ## Manual init (optional, for code-level config)
 
 ```python
+import os
 from middleware import mw_tracker, MWOptions, DETECT_AWS_EC2
 mw_tracker(
     MWOptions(
-        access_token="<MW_API_KEY>",
+        access_token=os.environ["MW_API_KEY"],
         target="https://<MW_UID>.middleware.io:443",
         service_name="MyPythonApp",
         detectors=[DETECT_AWS_EC2],

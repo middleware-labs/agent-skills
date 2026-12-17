@@ -2,7 +2,7 @@
 name: mw-instrument-rum
 description: Add Middleware Real User Monitoring (RUM) to browser and mobile apps — the Middleware browser SDK (CDN script + Middleware.track) for React, Next.js App/Pages Router, Angular, Vue, Svelte, vanilla HTML and SPAs; Android (io.github.middleware-labs:android-sdk), iOS (MiddlewareRum), React Native (@middleware.io/middleware-react-native) and Flutter (middleware_flutter_opentelemetry). Covers session replay privacy, user attributes, sampling, trace propagation to backends, CSP, and source-map / ProGuard / dSYM upload. Use when asked to add, set up, repair or verify Middleware RUM, frontend monitoring, session recording, or mobile monitoring.
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   author: middleware-labs
   repository: https://github.com/middleware-labs/agent-skills
   tags: middleware,rum,browser,session-replay,react,nextjs,angular,vue,android,ios,react-native,flutter,sourcemaps
@@ -34,7 +34,7 @@ Instrument only the client app(s) in scope. Backend APM is `mw-instrument-apm`.
 4. Search for existing RUM: `middleware-rum.min.js`, `Middleware.track`, `MiddlewareRumBuilder`, `Middleware.builder()`, `MiddlewareWrapper`, `FlutterOTel.initialize`. Note the installed SDK version or CDN `libs/` path; upgrade it if it's older than the Phase 2 table. Also note other RUM vendors (Datadog, Sentry…) — don't remove them unless asked.
 5. Check for a CSP (meta tag, `next.config` headers, nginx/helmet config) — it will need `cdnjs.middleware.io` and `<MW_UID>.middleware.io`.
 6. Identify backend API origins the app calls — candidates for `tracePropagationTargets`.
-7. Resolve credentials (`mw-setup`). Prefer build-time env vars (`NEXT_PUBLIC_MW_RUM_KEY`, `VITE_MW_RUM_KEY`, Angular `environment.ts`, `BuildConfig` fields) when the project already uses that pattern; RUM tokens are public-by-design but shouldn't be duplicated across files.
+7. Resolve credentials (`mw-setup`): `MW_RUM_TOKEN` from the environment or the user's credentials file. If it's missing, ask the user to add it to `~/.config/middleware/credentials.env` themselves, never to paste it in chat. Upload commands read it as `"$MW_RUM_TOKEN"`. Prefer build-time env vars (`NEXT_PUBLIC_MW_RUM_KEY`, `VITE_MW_RUM_KEY`, Angular `environment.ts`, `BuildConfig` fields) when the project already uses that pattern; RUM tokens are public-by-design but shouldn't be duplicated across files.
 
 ## Phase 2: Instrument
 
