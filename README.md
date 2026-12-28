@@ -38,8 +38,6 @@ npx skills add middleware-labs/agent-skills
 npx skills add middleware-labs/agent-skills --skill mw-setup --skill mw-instrument-k8s --agent claude-code -g -y
 ```
 
-While the repo is private, the CLI clones with your local git credentials — make sure `git clone https://github.com/middleware-labs/agent-skills` works for you first.
-
 Manual install: copy a skill folder into your agent's skills dir, e.g. `cp -r skills/mw-instrument-apm ~/.claude/skills/`.
 
 Local development (test un-pushed changes):
