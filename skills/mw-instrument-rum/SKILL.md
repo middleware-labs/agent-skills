@@ -49,13 +49,13 @@ Instrument only the client app(s) in scope. Backend APM is `mw-instrument-apm`.
 
 ### SDK versions
 
-Latest releases, *verified* against the registries on 2026-11-06. The docs pages lag behind (see ROADMAP "Docs issues found"), so these win over the docs. Run the check before installing and use a newer version if one exists.
+Latest releases, *verified* against the registries on 2026-12-28. If a docs page shows an older version, these win. Run the check before installing and use a newer version if one exists.
 
 | SDK | Latest | Check |
 |---|---|---|
 | Browser | `libs/0.0.2` (fixed path) | None. The path always serves the latest release |
 | Android `io.github.middleware-labs:android-sdk` | 3.2.2 | `curl -s https://repo1.maven.org/maven2/io/github/middleware-labs/android-sdk/maven-metadata.xml`: highest plain `X.Y.Z` (skip `-rn` builds) |
-| iOS `MiddlewareRum` | 2.3.2 | `git ls-remote --tags https://github.com/middleware-labs/middleware-ios.git`: highest `vX.Y.Z` |
+| iOS `MiddlewareRum` | 2.3.3 | `git ls-remote --tags https://github.com/middleware-labs/middleware-ios.git`: highest `vX.Y.Z` |
 | React Native `@middleware.io/middleware-react-native` | 2.3.2 | `npm view @middleware.io/middleware-react-native version` |
 | Flutter `middleware_flutter_opentelemetry` | 2.2.3 | `curl -s https://pub.dev/api/packages/middleware_flutter_opentelemetry`: `latest.version` |
 
