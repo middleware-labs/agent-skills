@@ -32,10 +32,9 @@ Derive `appVersion` from one source (package.json version or git SHA) for both t
 ## Android (ProGuard/R8)
 
 ```groovy
-plugins { id 'io.github.middleware-labs.sourcemap' version '1.0.1' }
+plugins { id 'io.github.middleware-labs.sourcemap' version '1.0.2' }
 middlewareSourcemap {
     apiKey = System.getenv('MW_RUM_TOKEN')   // CI secret; don't commit the token
-    backendUrl = 'https://app.middleware.io/api/v1/rum/getSasUrl'
 }
 ```
 Run `./gradlew uploadMiddlewareMappingRelease` after `assembleRelease`.
