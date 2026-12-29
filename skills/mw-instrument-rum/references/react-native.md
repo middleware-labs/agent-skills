@@ -1,8 +1,8 @@
 # React Native RUM
 
-Source: https://docs.middleware.io/get-started/rum/react.md · `@middleware.io/middleware-react-native` 2.3.3 (latest on npm, *verified* 2026-12-28) · RN 0.68+
+Source: https://docs.middleware.io/get-started/rum/react.md · `@middleware.io/middleware-react-native` 2.3.4 (latest on npm, *verified* 2026-12-29) · RN 0.68+
 
-2.3.3 pulls in `android-sdk` 3.2.2 and needs `MiddlewareRum` 2.3.3 on iOS, which isn't on CocoaPods trunk. Before `pod install`, add both sources at the top of `ios/Podfile`:
+2.3.4 pulls in `android-sdk` 3.2.2 and needs `MiddlewareRum` 2.3.3 on iOS, which isn't on CocoaPods trunk. Before `pod install`, add both sources at the top of `ios/Podfile`:
 ```ruby
 source 'https://github.com/middleware-labs/cocoapods-specs.git'
 source 'https://cdn.cocoapods.org/'
@@ -10,7 +10,7 @@ source 'https://cdn.cocoapods.org/'
 `MiddlewareRum` 2.3.3 no longer depends on Reachability. If the Podfile has a `pod 'Reachability', :modular_headers => true` line from an older setup, remove it when upgrading.
 
 ```bash
-npm install @middleware.io/middleware-react-native@2.3.3   # or yarn add
+npm install @middleware.io/middleware-react-native@2.3.4   # or yarn add
 cd ios && pod install --repo-update   # upgrading an existing install: pod update MiddlewareRum
 ```
 Android also needs core library desugaring (see `android.md`).
@@ -43,7 +43,9 @@ export default function App() {
   );
 }
 ```
-Optional config: `appStartEnabled`, `debug`, `sessionRecording`, `recordingOptions`, `disableSessionRecordingV3`, `sessionSamplingRatio`, `networkInstrumentation`, `tracePropagationTargets`, `tracePropagationFormat`, `ignoreUrls`, `captureNetworkHeaders`, `captureResponseBodies`, `ignoreHeaders`.
+Optional config: `appStartEnabled`, `debug`, `sessionRecording`, `recordingOptions`, `disableSessionRecordingV3`, `sessionSamplingRatio`, `networkInstrumentation`, `tapInstrumentation`, `tracePropagationTargets`, `tracePropagationFormat`, `ignoreUrls`, `captureNetworkHeaders`, `captureResponseBodies`, `ignoreHeaders`.
+
+Taps (2.3.4+): `MiddlewareWrapper` records each tap as a `tap` span for the session timeline and heatmap, naming the pressed component by its `testID` or `accessibilityLabel`. Suggest `testID`s on key buttons so the heatmap reads well. Input values are never sent; `mw-no-capture` in a `testID` or `accessibilityLabel` keeps that element's text out. It renders a `View` with `flex: 1` around the app; `tapInstrumentation: false` turns taps off and removes that `View`.
 
 Navigation: `startNavigationTracking(navigationRef)` with React Navigation's `NavigationContainer ref`.
 Runtime: `MiddlewareRum.setGlobalAttributes`, `reportError`, `updateLocation`, `debug/info/warn/error`.
