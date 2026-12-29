@@ -54,7 +54,7 @@ Latest releases, *verified* against the registries on 2026-12-29. If a docs page
 | SDK | Latest | Check |
 |---|---|---|
 | Browser | `libs/0.0.2` (fixed path) | None. The path always serves the latest release |
-| Android `io.github.middleware-labs:android-sdk` | 3.2.2 | `curl -s https://repo1.maven.org/maven2/io/github/middleware-labs/android-sdk/maven-metadata.xml`: highest plain `X.Y.Z` (skip `-rn` builds) |
+| Android `io.github.middleware-labs:android-sdk` | 3.2.3 | `curl -s https://repo1.maven.org/maven2/io/github/middleware-labs/android-sdk/maven-metadata.xml`: highest plain `X.Y.Z` (skip `-rn` builds) |
 | iOS `MiddlewareRum` | 2.3.3 | `git ls-remote --tags https://github.com/middleware-labs/middleware-ios.git`: highest `vX.Y.Z` |
 | React Native `@middleware.io/middleware-react-native` | 2.3.4 | `npm view @middleware.io/middleware-react-native version` |
 | Flutter `middleware_flutter_opentelemetry` | 2.2.3 | `curl -s https://pub.dev/api/packages/middleware_flutter_opentelemetry`: `latest.version` |
